@@ -56,12 +56,14 @@
     .viewer-area {
       flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
       padding: 12px 8px 24px 8px;
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      display: flex; flex-direction: column; gap: 12px;
     }
     .pdf-page-wrap {
       background: #ffffff;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
       border-radius: 4px; overflow: hidden;
+      flex-shrink: 0;
+      margin: 0 auto;
     }
     .pdf-page-wrap canvas { display: block; }
 
