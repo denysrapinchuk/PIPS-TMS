@@ -68,12 +68,25 @@
       will-change: transform;
     }
     .pdf-page-wrap {
+      position: relative;
       background: #ffffff;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
       border-radius: 4px; overflow: hidden;
       margin: 0 auto 12px auto;
     }
     .pdf-page-wrap canvas { display: block; }
+    .textLayer {
+      position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+      overflow: hidden; opacity: 1; line-height: 1.0;
+      user-select: text; -webkit-user-select: text;
+    }
+    .textLayer span {
+      color: transparent; position: absolute;
+      white-space: pre; cursor: text; transform-origin: 0% 0%;
+    }
+    .textLayer ::selection {
+      background: rgba(0, 102, 255, 0.35);
+    }
 
     .state-box {
       margin: 15vh auto 0 auto; text-align: center; padding: 24px 20px; max-width: 340px;
@@ -213,11 +226,27 @@
         canvas.style.width = Math.floor(cssViewport.width) + 'px';
         canvas.style.height = Math.floor(cssViewport.height) + 'px';
 
+        const textLayerDiv = document.createElement('div');
+        textLayerDiv.className = 'textLayer';
+        textLayerDiv.style.width = Math.floor(cssViewport.width) + 'px';
+        textLayerDiv.style.height = Math.floor(cssViewport.height) + 'px';
+
         wrap.appendChild(canvas);
+        wrap.appendChild(textLayerDiv);
         frag.appendChild(wrap);
 
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+
+        try {
+          const textContent = await page.getTextContent();
+          pdfjsLib.renderTextLayer({
+            textContentSource: textContent,
+            textContent: textContent,
+            container: textLayerDiv,
+            viewport: cssViewport
+          });
+        } catch (e) {}
       }
 
       track.style.transform = '';
