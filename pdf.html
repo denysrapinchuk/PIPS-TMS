@@ -122,7 +122,8 @@
 
     const PROXY_BASE = 'https://143-47-189-29.nip.io/webhook/pips-pdf';
     const params = new URLSearchParams(window.location.search);
-    const fileId = (params.get('id') || '').trim();
+    const tgStartParam = (params.get('tgWebAppStartParam') || (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || '').trim();
+    const fileId = (params.get('id') || tgStartParam || '').trim();
     const docTitle = (params.get('title') || '').trim();
     const driveUrl = fileId ? ('https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/view') : '#';
 
