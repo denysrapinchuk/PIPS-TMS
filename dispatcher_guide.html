@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PIPS Logistics — Руководство диспетчера</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-page: #f4f2eb;
+      --bg-card: #fbf9f2;
+      --bg-stone: #e2dfd5;
+      --bg-olive: #264027;
+      --bg-olive-deep: #14532d;
+      --gold: #d97706;
+      --gold-light: #fbbf24;
+      --burgundy: #6b1d2f;
+      --text-main: #36261a;
+      --text-sub: #5c4028;
+      --text-cream: #f5f5f4;
+      --border-soft: rgba(92, 64, 40, 0.22);
+    }
+    body.dark-theme {
+      --bg-page: #161f2c;
+      --bg-card: #202c26;
+      --bg-stone: #283c2c;
+      --text-main: #f5f5f4;
+      --text-sub: #cbd5e1;
+      --border-soft: rgba(217, 119, 6, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg-page); color: var(--text-main);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .top-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-olive); color: var(--text-cream);
+      border-bottom: 2px solid var(--gold);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
+    .brand small { display: block; color: var(--gold-light); font-size: 10px; letter-spacing: 1.8px; font-weight: 700; }
+    .top-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tool-btn {
+      background: rgba(245, 245, 244, 0.12); color: var(--text-cream);
+      border: 1px solid rgba(245, 245, 244, 0.22); border-radius: 7px;
+      height: 32px; padding: 0 10px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .tool-btn.active { background: var(--gold); color: #161f2c; border-color: var(--gold-light); }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    .search-panel {
+      background: var(--bg-card); border: 1px solid var(--border-soft);
+      border-radius: 10px; padding: 12px; margin-bottom: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-input {
+      width: 100%; padding: 10px 34px 10px 12px; font-size: 14px; font-family: inherit;
+      border-radius: 8px; border: 1px solid var(--border-soft);
+      background: var(--bg-page); color: var(--text-main); outline: none;
+    }
+    .search-clear {
+      position: absolute; right: 8px; background: transparent; border: none;
+      color: var(--text-sub); font-size: 15px; font-weight: bold; cursor: pointer; display: none;
+    }
+    .toc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toc-chip {
+      background: var(--bg-stone); color: var(--text-main);
+      border: 1px solid var(--border-soft); border-radius: 16px;
+      padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .toc-chip:hover { border-color: var(--gold); }
+
+    .chapter-card {
+      background: var(--bg-card); border: 1px solid var(--border-soft);
+      border-left: 5px solid var(--gold); border-radius: 10px;
+      padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      scroll-margin-top: 72px;
+    }
+    .chapter-title {
+      font-size: 17px; font-weight: 800; margin: 0 0 6px 0;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px dashed var(--border-soft); padding-bottom: 8px;
+    }
+    .chapter-intro { font-size: 13.5px; color: var(--text-sub); margin: 0 0 12px 0; }
+    .item-list { display: flex; flex-direction: column; gap: 9px; }
+    .item-row {
+      background: rgba(217, 119, 6, 0.06); border: 1px solid var(--border-soft);
+      border-radius: 8px; padding: 9px 11px; font-size: 13px;
+    }
+    .item-badge {
+      display: inline-block; background: var(--bg-olive); color: var(--text-cream);
+      border: 1px solid rgba(217, 119, 6, 0.5); border-radius: 6px;
+      padding: 2px 8px; font-weight: 800; font-size: 12px; margin-right: 6px;
+    }
+    .tip-box {
+      margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
+      background: rgba(20, 83, 45, 0.14); border-left: 4px solid #22c55e;
+    }
+    body.dark-theme .tip-box { background: rgba(20, 83, 45, 0.35); color: #fde68a; }
+
+    @media print {
+      .top-bar, .search-panel { display: none !important; }
+      body { background: #ffffff !important; color: #111111 !important; }
+      .chapter-card { box-shadow: none !important; border: 1px solid #999 !important; page-break-inside: avoid; background: #fff !important; }
+      .item-badge { background: #264027 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand">
+      🎧 <div id="brandTitle">PIPS LOGISTICS<small id="brandSub">DISPATCHER MANUAL</small></div>
+    </div>
+    <div class="top-tools">
+      <button class="tool-btn active" id="btn-ru" onclick="setLang('ru')">RU</button>
+      <button class="tool-btn" id="btn-de" onclick="setLang('de')">DE</button>
+      <button class="tool-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="tool-btn" id="btnTheme" onclick="toggleTheme()">🌙</button>
+      <button class="tool-btn" onclick="window.print()" id="btnPrint">🖨️ Печать</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="search-panel">
+      <div class="search-wrap">
+        <input type="text" id="guideSearch" class="search-input" placeholder="🔍 Поиск по инструкции (кнопка, фильтр, функция)..." oninput="onSearch()">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="toc-chips" id="tocChips"></div>
+    </div>
+    <div id="chaptersWrap"></div>
+  </div>
+
+  <script>
+    let curLang = 'ru';
+
+    const UI = {
+      ru: { title: "PIPS LOGISTICS", sub: "РУКОВОДСТВО ДИСПЕТЧЕРА", ph: "🔍 Поиск по инструкции (кнопка, фильтр, функция)...", print: "🖨️ Печать", empty: "Ничего не найдено по вашему запросу." },
+      de: { title: "PIPS LOGISTICS", sub: "DISPONENTEN-HANDBUCH", ph: "🔍 Handbuch durchsuchen (Taste, Filter, Funktion)...", print: "🖨️ Drucken", empty: "Keine passenden Einträge gefunden." },
+      en: { title: "PIPS LOGISTICS", sub: "DISPATCHER MANUAL", ph: "🔍 Search manual (button, filter, feature)...", print: "🖨️ Print", empty: "No matching topics found." }
+    };
+
+    const CHAPTERS = {
+      ru: [
+        {
+          id: "ch1", short: "1. Вход и Шапка", title: "1. Вход, роли и кнопки верхней панели",
+          intro: "Система открывается со свёрнутой шапкой на вкладке «📊 Сводка» — это экономит место на телефоне и планшете. Чтобы раскрыть все вкладки, нажмите кнопку-стрелку «v» в правом верхнем углу.",
+          items: [
+            ["🔐 Вход", "На ПК диспетчер входит по 4-значному ПИН-коду (в мобильном Telegram через PIPS Logi-BOT → кнопка «PIPS TMS» вход происходит автоматически по Telegram ID без пароля)."],
+            ["📅 ‹ ДД.ММ.ГГГГ ›", "Навигация по датам для вкладок Сводка, День, Неделя (привязывается к Понедельнику) и Архив. Кнопка «Сегодня» внутри календаря только перелистывает месяц, не сбивая дату."],
+            ["+ Тур", "Появляется во вкладках «📅 День» и «🧩 Неделя» — позволяет вручную добавить стандартный или экстра-тур или выставить свободный тур в группу для поиска водителя."],
+            ["🔍 Быстрый поиск", "Ищет одновременно по номеру тура (показывает дни недели и PDF), по госномеру авто (выводит страховку, топливную карту и ПИН), по последним цифрам топливной карты и по номеру сканера (показывает водителя и авто)."],
+            ["👥 Фильтр", "Во вкладках «📅 День» и «🧩 Неделя» позволяет временно скрыть лишние колонки водителей с доски."],
+            ["❓ | RU | 🌙 | 🔊 | 🔄 | ↔️", "❓ Справка диспетчера; RU/EN/DE — язык интерфейса; 🌙/☀️ — Светлая или Тёмная тема; 🔊/🔇 — звуки кнопок; 🔄 — обновить данные из таблицы; ↔️ — компактные узкие колонки."]
+          ],
+          tip: "Клик по логотипу PIPS TMS слева в шапке выполняет выход на стартовый экран."
+        },
+        {
+          id: "ch2", short: "2. 📊 Сводка", title: "2. Вкладка «📊 Сводка» (Оперативный дашборд)",
+          intro: "Сводка предназначена только для быстрого обзора текущей ситуации без случайного редактирования базы. Закреплённая панель даёт доступ к трём подразделам и быстрой печати.",
+          items: [
+            ["📍 Туры", "План на выбранную дату: водитель, авто и сканер, туры с временем, районом, ссылкой [📋 PDF] и иконкой статуса (зелёный грузовичок — в пути, золотой лист — по плану, серая галочка — завершён). Клик по строке водителя разворачивает его постоянные недельные туры."],
+            ["🚘 Авто", "Весь автопарк списком с фильтрами-шариками (Все / 🟢 OK / 🟡 Внимание / 🔴 Критично), текущим пробегом и остатком км до ТО. Клик по строке раскрывает модель, водителя, масло, мойку, страховку, топливную карту и ПИН."],
+            ["🌴 Подмены", "Режим просмотра: сверху отображается Пул заявок, по которым ещё нет решения (с бейджем 🔁 ×N при повторной подаче), снизу — одобренные отпуска, отгулы и подмены со статусом «✅ Внесено в план» / «⏳ Ожидает разноски»."],
+            ["🖨️ График / 🖨️ Автопарк", "Мгновенно открывают печатные отчёты прямо со Сводки, не переходя в раздел «Управление»."]
+          ],
+          tip: "Для одобрения заявок или внесения отметки «В плане» используйте окно «🌴 График отпусков» во вкладке «⚙️ Управление»."
+        },
+        {
+          id: "ch3", short: "3. 📅 День", title: "3. Вкладка «📅 День» (Боевой план дня)",
+          intro: "Почасовая сетка всех туров из боевого лога 4_DAILY_LOG. Карточки автоматически подсвечиваются по типу (дневной / ночной) и фактическому статусу.",
+          items: [
+            ["Статусы и цвета", "⚠️ NO CAR (красная карточка) — у водителя не числится машина на время старта; пульсирующая красная рамка (Conflict) — временной нахлёст туров у одного водителя; серая спокойная левая рамка (Approved) — нахлёст официально одобрен диспетчером."],
+            ["✏️ Изменить (по наведению)", "Вкладка «👤 Сменить» — перекинуть тур другому водителю/авто (список авто ставит машину водителя первой); «✂️ Разделить» — передать часть дневного тура (Split) с указанием точного времени стыковки и длительности каждой части; «⏱️ Время» — изменить часы и ручную локацию; «❌ Отменить» — отмена тура."],
+            ["Чекбокс «До конца недели»", "При смене водителя или времени вносит изменение на все оставшиеся дни недели, где этот тур выполняется по справочнику 3_ROUTES. При обнаружении нахлёста покажет список дат. Кнопка «✓ Одобрить» снимает конфликт (Status ➔ Approved)."],
+            ["+ Тур и Аукцион в группу", "Назначает доп./экстра-тур (галочка «⚠️ Внеплановый выезд» разрешает поставить тур даже в нетипичный день недели). Кнопка «📢 Предложить тур в группу» публикует свободный тур в Telegram для отклика водителей."],
+            ["Отсутствия на доске", "Отпуск/Отгул/Больничный рисуются серым штрихованным фоном и жёстко блокируют назначение туров на этого водителя. Бейдж «🤝 Подмена» предупреждает о подмене на часы, но позволяет делить и переназначать туры."]
+          ]
+        },
+        {
+          id: "ch4", short: "4. 🧩 Неделя", title: "4. Вкладка «🧩 Неделя» (Песочница / Черновик 6_DRAFT_LOG)",
+          intro: "Изолированный черновик для безопасного планирования будущей недели без влияния на рассылки и боевой график.",
+          items: [
+            ["Матрица 7 дней (Пн–Вс)", "Каждый день можно свернуть кликом на «[-]» (и развернуть обратно «[+]»). Внутри каждого дня — горизонтальный скролл по водителям. Календарь в шапке всегда привязывается к Понедельнику."],
+            ["Правая панель (Drag & Drop)", "Содержит все активные extra-туры из 3_ROUTES (панель можно свернуть кнопкой «▶»). Перетяните карточку прямо в колонку нужного водителя и дня — система сама проверит допустимые дни недели и сразу откроет окно назначения."],
+            ["Управление отпусками по клику", "Клик по серому блоку отсутствия открывает окно: «Разбить (Временный выход)» — указывает дату выхода и дату возврата в отпуск; «Отменить насовсем» — удаляет/сокращает отпуск."],
+            ["✅ Утвердить / 🗑️ Очистить план", "«Утвердить план» переносит все активные туры недели из 6_DRAFT_LOG в боевой 4_DAILY_LOG. «Очистить план» полностью очищает черновик."]
+          ]
+        },
+        {
+          id: "ch5", short: "5. 🚘 Автопарк и 🗄️ Архив", title: "5. Вкладки «🚘 Автопарк» и «🗄️ Архив»",
+          intro: "Полный контроль технического состояния, приёмов/передач машин, секретных реквизитов и истории закрытых периодов.",
+          items: [
+            ["Светофор автопарка", "🔴 Красный: TÜV < 1 мес., шины < 10%, перепробег ТО; 🟡 Жёлтый: TÜV < 2 мес., шины < 20%, до ТО ≤ 2000 км, отсутствует огнетушитель/аптечка; 🟢 Зелёный: всё в норме. Ручной статус перекрывает автоматический."],
+            ["ℹ️ Инфо и Смена госномера", "Просмотр и редактирование Страховки, Топливной карты и ПИНа (эти поля также ищутся через Лупу 🔍). Внизу окна — блок «🔄 Смена госномера»: архивирует старую машину в статус Old и создаёт полную копию с новым номером, перенося данные в логах с указанной даты."],
+            ["🔑 Передать", "Передача авто и/или сканера («📵 Только сканер») другому водителю с указанием даты, времени и пробега — автоматически обновляет владельца по хронологии."],
+            ["⚡ Апдейт", "Быстрая правка шин, масла, мойки, TÜV, комплектации, пробега и заметки (пустая заметка стирает старую!). Галочка «Проведено ТО» сбрасывает межсервисный интервал. Пишется в журнал как Maintenance/Service от имени Dispatcher."],
+            ["🗄️ Архив", "Просмотр исторических данных за прошлые закрытые периоды из внешнего файла архива в режиме только чтения."]
+          ]
+        },
+        {
+          id: "ch6", short: "6. ⚙️ Базы данных", title: "6. Раздел «⚙️ Управление» — Работа с базами данных",
+          intro: "Централизованное редактирование справочников водителей, маршрутов, PDF-карт и графика отпусков без ручного вмешательства в Google Таблицу.",
+          items: [
+            ["👥 База водителей", "Добавление/редактирование водителей: Grade (Azubi/Pro/Senior), Status (Active/Vacation/Fired), права, телефон, сканер, Прописка (рекомендуется формат «PLZ + Район», например «22045 Wandsbek», для точной AI-оптимизации), Telegram ID и 3 галочки (Расписание 19:00, Будильник 30 мин, Алерты диспетчера)."],
+            ["📍 БД маршрутов с ПДФ", "Выбор существующего тура или создание нового. Перетащите PDF в золотую рамку (или нажмите для выбора) — PIPS Logi-BOT сам извлечёт номер, тип, дни, время, длительность, район с PLZ и предложит имя файла по одной из 9 фирменных масок. При совпадении номера доступны 2 кнопки: «🔄 Обновить текущий» (сохраняет ID и ссылку!) или «📋 Старый ➔ Old + Новый». При сбое ИИ появляется кнопка «🔄 Повторить анализ PDF»."],
+            ["📋 Реестр активных туров (Live)", "Широкая таблица всех Live-маршрутов с быстрым поиском ✕, фильтром типа (включая «⭐ Только Standart»), фильтром водителя («⚠️ Без водителя») и 3 видами группировки: «📍 По номеру», «👤 По водителю» (с итогом часов/смен), «🚘 По авто». Клик по любой строке открывает полную карточку."],
+            ["🌴 График отпусков", "Широкое окно с двумя блоками: сверху — Пул заявок без решения с кнопками «✅ Одобрить», «❌ Отклонить» и «✕» (сбросить ошибочный отклик водителя БЕЗ закрытия самой заявки!); снизу — форма добавления и одобренный график, где кнопка «⏳ ➔ ✅ В плане» отмечает, что диспетчер уже разнёс туры на доске. Есть кнопка «🖨️ Печать»."]
+          ]
+        },
+        {
+          id: "ch7", short: "7. 🤖 AI-Инструменты", title: "7. AI-Инструменты: «🧩 Анализ новых туров» и «🗺️ Оптимизация Live-туров»",
+          intro: "Интеллектуальные инструменты на базе Gemini для подбора идеальных смен с минимальным простоем и минимальным холодным пробегом.",
+          items: [
+            ["🧩 Анализ новых туров", "Загружайте один PDF или пачку сразу — включая многостраничные тендерные файлы (25+ туров за 1 раз). После нажатия «🤖 Подобрать комплекты» верхний блок автоматически сворачивается под «птичку», освобождая весь экран."],
+            ["Фильтры анализатора", "• «База Live-туров»: только загруженные PDF или догрузка к существующим Day/Night/All Live; • «Макс. ожидание»: потолок паузы (до 30 / 30–60 / 60–90 / >90 мин) — ИИ всегда стремится к минимуму и сам закладывает 15–50 мин на дорогу; • «Целевая нагрузка»: чистая сумма оплачиваемых часов туров (до 5 ч / 5–8 ч / 8+ ч) без простоев, переезды между районами выводятся отдельно (напр., Туры: 6.00 h + 🚗 0.75 h)."],
+            ["4 уровня авто и ручной конструктор", "Иерархия: Transp <2.8t ➔ Sprinter ➔ Sprinter long ➔ Box (Hlb). Любой несостыкованный тур можно вручную добавить в нужный комплект или в «➕ Новый комплект» (ожидание пересчитается автоматически), а лишний — вернуть кнопкой «✕»."],
+            ["🗺️ Оптимизация Live-туров", "Анализирует текущие Standart-туры относительно PLZ проживания водителей и класса авто. Настраиваются: тип смен (Day/Night/Все), режим («🎯 Точечные обмены» — без ломки всей сетки, или «🔄 Полная пересборка»), ожидание, нагрузка, чекбоксы конкретных водителей и районов. Выдаёт узкие места, конкретные обмены (От кого ➔ Кому + экономия) и итоговый план."],
+            ["🌐 RU / DE / EN | 🖨️ Печать | 📨 Отправить", "Переключатель языка в шапке за 2 сек переводит уже готовый отчёт (сохраняя все ручные правки!), после чего его можно распечатать или отправить админам готовым PDF с пометкой языка в имени файла."]
+          ]
+        },
+        {
+          id: "ch8", short: "8. 🛠 Планирование и Сервис", title: "8. Планирование, Обслуживание базы и Смена ПИН-кода",
+          intro: "Инструменты для массовых операций по неделям, пакетного пересчёта лога и ежемесячного закрытия расчётного периода (с 28-го по 27-е число).",
+          items: [
+            ["📅 Планирование", "• «Заполнить неделю»: из 3_ROUTES (при наличии данных предлагает: Дозаполнить пустые или Перезаписать заново); • «Скопировать неделю (Факт)»: копирует реальные туры и дозаполняет недостающее (с защитой от случайной перезаписи!); • «Очистить неделю»; • «Проверить пропущенные туры» на конкретную дату."],
+            ["⚙️ Задать фильтр (Обслуживание базы)", "Нажмите «⚙️ Задать фильтр» перед «Пересчитать дату» или «Пересчитать период (От – До)»: верхние поля выбирают конкретный тур и/или водителя; галочки пересчитывают выбранные колонки (Время, Длительность, Цена, Водитель, Авто) из справочников; два нижних списка позволяют массово перезаписать Водителя или Авто вручную!"],
+            ["🔒 Закрытие периода (2 шага)", "1) «Закрыть период»: выбираете дату отсечения (27-е число) — все туры до неё включительно переносятся во временный лист бэкапа, а будущие остаются в логе. 2) «Выгрузить в Архив»: отправляет бэкап во внешний файл архива и удаляет временный лист."],
+            ["🔑 Изменить ПИН-код", "Позволяет безопасно сменить ваш 4-значный ПИН-код входа в панель диспетчера."]
+          ]
+        },
+        {
+          id: "ch9", short: "9. 🖨️ Печатные отчёты", title: "9. Печатные отчёты",
+          intro: "Быстрая генерация чистых печатных форм в новой вкладке браузера (доступны как из «⚙️ Управление», так и с панели «📊 Сводка»).",
+          items: [
+            ["🖨️ Печать графика", "Недельная таблица по всем активным водителям: закреплённое авто, туры с разбивкой Пн–Вс, часы по дневным турам и количество ночных смен, а также итог часов и смен за неделю."],
+            ["🚘 Структура автопарка", "Иерархическая сводка «Автомобиль ➔ Водитель ➔ Активные стандартные туры» с днями недели, временем старта–финиша и длительностью каждого маршрута."]
+          ]
+        },
+        {
+          id: "ch10", short: "10. 🤖 Telegram PIPS Logi-BOT", title: "10. Автоматика PIPS Logi-BOT в Telegram",
+          intro: "Бот разделяет общую информацию в группе и персональные/служебные уведомления, работая на языке каждого сотрудника (DE / RU / EN).",
+          items: [
+            ["Ветка 📋 System Info (общая)", "Сюда (на немецком + кнопка перевода «🌐 RU / EN / DE») приходят карточки приёмки авто/сканера, запросы на отпуск/отгул/подмену, аукционы свободных туров и поддерживается единое закреплённое сообщение со списком открытых подмен и экстра-туров. Отклики водителей защищены переспросом «Вы уверены?»."],
+            ["Личка диспетчеров (без шума для всех)", "Только диспетчерам/админам приходят: ежемесячные техотчёты по авто, алерты перепробега / скоро ТО, отклики водителей на замену (с кнопкой «↩️ Сбросить отклик» без отмены заявки!), Пятничный контроль в 15:00 и отчёт автозаполнения в Пт 16:00, напоминания о зависшем Пуле (Пн 14:00, Пт 10:00) и импорт PDF (доступен только диспетчерам!)."],
+            ["Рассылки и будильники водителей", "В 19:00 бот шлёт расписание на завтра (или раз в Воскресенье на всю неделю — зависит от выбора водителя в «⚙️»). Если план на завтра пуст — рассылка ставится на паузу с алертом админам и кнопкой [Отправить сейчас]. Каждые 5 мин проверяется 30-минутный будильник (на подмены и extra-туры — принудительно всегда!) со ссылкой [📋 PDF] без логина Google и с зумом двумя пальцами."],
+            ["Ветка 💬 General chat (AI-перевод)", "Под любым голосовым, видеокружком, пересланным аудиофайлом и текстом от 20 символов бот тихо добавляет кнопки [📝 Text] и [🎧 Audio]. Понимает любые языки (DE, RU, UK, TR, FA, PL, RO, BG, EN), очищает речь от слов-паразитов и присылает чистый перевод или голосовую озвучку строго в личку нажавшему."]
+          ]
+        }
+      ],
+      de: [
+        {
+          id: "ch1", short: "1. Start & Kopfzeile", title: "1. Anmeldung, Rollen & Tasten der Kopfzeile",
+          intro: "Beim Start ist die Kopfzeile eingeklappt und zeigt den Tab «📊 Übersicht» — ideal für Handy und Tablet. Tippen Sie rechts oben auf «v», um alle Tabs auszuklappen.",
+          items: [
+            ["🔐 Anmeldung", "Am PC per 4-stelliger PIN; im mobilen Telegram über PIPS Logi-BOT → «PIPS TMS» erfolgt der Login automatisch per Telegram-ID ohne Passwort."],
+            ["📅 ‹ TT.MM.JJJJ ›", "Datumsnavigation für Übersicht, Tag, Woche (rastet auf Montag ein) und Archiv. Die Taste «Heute» im Kalender springt nur zum aktuellen Monat."],
+            ["+ Tour", "In «📅 Tag» und «🧩 Woche» zum manuellen Zuweisen einer Tour oder zum Anbieten einer freien Tour in der Gruppe."],
+            ["🔍 Schnelle Suche", "Durchsucht Tournummern (inkl. Wochentage & PDF), Kennzeichen (inkl. Versicherung, Tankkarte & PIN), letzte Ziffern der Tankkarte sowie Scanner-Nummern (zeigt Fahrer & Auto)."],
+            ["👥 Filter", "Blendet Fahrerspalten in «📅 Tag» und «🧩 Woche» vorübergehend aus."],
+            ["❓ | RU/DE | 🌙 | 🔊 | 🔄 | ↔️", "❓ Handbuch; Sprache wechseln; 🌙/☀️ Tag-/Nacht-Design; 🔊/🔇 Töne; 🔄 Daten neu laden; ↔️ Kompaktansicht."]
+          ],
+          tip: "Ein Klick auf das Logo PIPS TMS links führt zurück zum Startbildschirm."
+        },
+        {
+          id: "ch2", short: "2. 📊 Übersicht", title: "2. Tab «📊 Übersicht» (Operatives Dashboard)",
+          intro: "Reine Leseansicht (Read-Only) für den schnellen Überblick ohne versehentliche Änderungen. Oben fest verankert sind die 3 Bereiche und schnelle Druckberichte.",
+          items: [
+            ["📍 Touren", "Tagesplan mit Fahrer, Auto/Scanner, Touren, Uhrzeit, Gebiet, [📋 PDF]-Link und Status-Icon (grüner LKW = unterwegs, goldenes Blatt = geplant, grauer Haken = beendet). Klick auf einen Fahrer zeigt seine regulären Wochentouren."],
+            ["🚘 Autos", "Fuhrparkliste mit Ampelfiltern (Alle / 🟢 OK / 🟡 Warnung / 🔴 Kritisch), KM-Stand und Rest-KM bis Service. Klick auf ein Auto zeigt Modell, Öl, Wäsche, Versicherung, Tankkarte & PIN."],
+            ["🌴 Tausch", "Oben: offene Anträge ohne Entscheidung (mit 🔁 ×N bei Wiederholung); unten: genehmigte Urlaube/Tausche mit Status «✅ Im Plan» / «⏳ Ausstehend»."],
+            ["🖨️ Fahrerplan / 🖨️ Fuhrpark", "Öffnet die Druckberichte direkt aus der Übersicht."]
+          ],
+          tip: "Anträge genehmigen oder «Im Plan» markieren erfolgt im Fenster «🌴 Abwesenheitsplan» unter «⚙️ Service»."
+        },
+        {
+          id: "ch3", short: "3. 📅 Tag", title: "3. Tab «📅 Tag» (Aktiver Tagesplan)",
+          intro: "Stundenraster aller Touren aus dem Live-Log 4_DAILY_LOG mit automatischer Farbgebung für Tag-/Nacht-Touren und Status.",
+          items: [
+            ["Status & Farben", "⚠️ NO CAR (rot) = kein Fahrzeug zum Tourstart; pulsierender roter Rahmen (Conflict) = Zeitüberschneidung; ruhiger grauer Rahmen (Approved) = genehmigter Konflikt."],
+            ["✏️ Ändern (Hover)", "Tabs in der Karte: «👤 Fahrer» (Fahrzeug des Fahrers steht oben), «✂️ Teilen» (Split mit Trennzeit & Dauer je Teil), «⏱️ Zeit» (Zeit & manueller Ort) und «❌ Stornieren». Bei Konflikt erscheint «✓ Genehmigen»."],
+            ["Bis Ende der Woche", "Überträgt Fahrer- oder Zeitänderungen auf alle restlichen aktiven Wochentage der Tour laut 3_ROUTES. Bei Überschneidungen werden die Konfliktdaten angezeigt."],
+            ["+ Tour & Gruppen-Auktion", "Weist Zusatz-/Extra-Touren zu («⚠️ Sonderfahrt» ignoriert Wochentags-Regeln). «📢 Tour in Gruppe anbieten» sucht Fahrer in System Info."],
+            ["Abwesenheiten", "Urlaub/Frei/Krankheit blockieren Touren grau schraffiert. «🤝 Fahrertausch» warnt im Kopf, erlaubt aber das Teilen/Umplanen."]
+          ]
+        },
+        {
+          id: "ch4", short: "4. 🧩 Woche", title: "4. Tab «🧩 Woche» (Sandbox / Entwurf 6_DRAFT_LOG)",
+          intro: "Isolierter Entwurf zur sicheren Wochenplanung ohne Auswirkung auf Live-Pläne oder Telegram-Nachrichten.",
+          items: [
+            ["7-Tage-Matrix (Mo–So)", "Jeder Tag lässt sich per «[-] / [+]» ein- und ausklappen. Das Datum rastet immer auf Montag ein."],
+            ["Rechte Leiste (Drag & Drop)", "Zeigt alle aktiven Extra-Touren aus 3_ROUTES (einklappbar per «▶»). Per Drag & Drop auf Fahrer + Tag ziehen — Wochentage werden geprüft."],
+            ["Abwesenheiten verwalten", "Klick auf graue Abwesenheit: «Teilen (Vorübergehend)» mit Rückkehrdatum oder «Komplett stornieren»."],
+            ["✅ Veröffentlichen / 🗑️ Leeren", "Überträgt den geprüften Entwurf ins Live-Log 4_DAILY_LOG oder leert den Entwurf komplett."]
+          ]
+        },
+        {
+          id: "ch5", short: "5. 🚘 Fuhrpark & 🗄️ Archiv", title: "5. Tabs «🚘 Fuhrpark» & «🗄️ Archiv»",
+          intro: "Kontrolle über Fahrzeugzustand, Übergaben, Servicedaten und historische Perioden.",
+          items: [
+            ["Ampelregeln", "🔴 Rot: TÜV < 1 Mon., Reifen < 10%, Service überfällig; 🟡 Gelb: TÜV < 2 Mon., Reifen < 20%, bis Service ≤ 2000 km, kein Feuerlöscher/Verbandskasten; 🟢 Grün: OK. Manueller Status hat Vorrang."],
+            ["ℹ️ Info & Kennzeichen-Wechsel", "Versicherung, Tankkarte & PIN bearbeiten. Unten: «🔄 Kennzeichen verändern» — setzt das alte Kennzeichen auf Old und erstellt ab Datum eine Kopie mit neuem Kennzeichen."],
+            ["🔑 Übergeben", "Übergabe von Fahrzeug und/oder Scanner («📵 Nur Scanner») inkl. KM-Stand und Zeitpunkt."],
+            ["⚡ Update", "Schnelle Pflege von Reifen, Öl, Wäsche, TÜV, KM-Stand («Service Erledigt» setzt Intervall zurück) und Notiz (leeres Feld löscht alte Notiz)."],
+            ["🗄️ Archiv", "Schreibgeschützte Einsicht in abgeschlossene Monate aus der externen Archivdatei."]
+          ]
+        },
+        {
+          id: "ch6", short: "6. ⚙️ Datenbanken", title: "6. Bereich «⚙️ Service» — Datenbankverwaltung",
+          intro: "Sichere Verwaltung aller Stammdaten ohne direkte Bearbeitung in Google Sheets.",
+          items: [
+            ["👥 Fahrer DB", "Pflege von Grade (Azubi/Pro/Senior), Status, Führerscheinen, Telefon, Scanner, Wohnort (empfohlen «PLZ + Bezirk», z.B. «22045 Wandsbek», für optimale KI-Planung), Telegram-ID und 3 Benachrichtigungs-Häkchen."],
+            ["📍 Routen DB & PDF", "PDF per Drag & Drop oder Klick hochladen (oder als Disponent an PIPS Logi-BOT senden): die KI erkennt alle Felder inkl. PLZ im Gebiet und schlägt den Dateinamen nach den 9 Firmenmasken vor. Bei vorhandenen Touren: «🔄 Aktuelle aktualisieren» (Link bleibt gleich!) oder «📋 Alt ➔ Old + Neu». Bei Störung hilft «🔄 PDF-Analyse wiederholen»."],
+            ["📋 Aktive Touren (Live)", "Breite Übersicht aller Live-Touren mit Suche ✕, Typfilter («⭐ Nur Standart»), Fahrerfilter («⚠️ Ohne Fahrer») und 3 Gruppierungen (Nach Tour / Nach Fahrer / Nach Auto). Klick öffnet die Tourkarte."],
+            ["🌴 Abwesenheitsplan", "Breites Fenster: oben offene Anträge mit «✅», «❌» und «✕» (Fehl-Rückmeldung eines Fahrers zurücksetzen, ohne den Antrag zu schließen!); unten genehmigte Einträge mit Umschalter «⏳ ➔ ✅ Im Plan» + Drucken."]
+          ]
+        },
+        {
+          id: "ch7", short: "7. 🤖 KI-Werkzeuge", title: "7. KI-Tools: «🧩 Neue Touren analysieren» & «🗺️ Live-Touren Optimierung»",
+          intro: "Gemini-gestützte Werkzeuge zur Bildung optimaler Schicht-Pakete und zur Minimierung von Leerfahrten.",
+          items: [
+            ["🧩 Neue Touren analysieren", "Eine oder mehrere PDFs laden — auch mehrseitige Ausschreibungen mit 25+ Touren. Nach «🤖 Pakete bilden» klappt der obere Bereich automatisch per Akkordeon ein."],
+            ["Filter-Logik", "• «Bestehende Live-Touren»: nur neue PDFs oder mit bestehenden Day/Night/All Live kombinieren; • «Max. Wartezeit»: Obergrenze (30 / 60 / 90 / >90 Min.) — das System minimiert Pausen immer automatisch und rechnet Anfahrten zwischen Bezirken ein; • «Ziel-Schichtlänge»: reine bezahlte Tourstunden (bis 5 / 5–8 / 8+ Std.), Fahrzeiten zwischen Bezirken werden extra ausgewiesen (z.B. Touren: 6.00 h + 🚗 0.75 h)."],
+            ["4 Fahrzeugklassen & Baukasten", "Hierarchie: Transp <2.8t ➔ Sprinter ➔ Sprinter long ➔ Box (Hlb). Nicht kombinierbare Touren lassen sich manuell per «➕» einem Paket hinzufügen oder per «✕» entfernen (Wartezeiten werden neu berechnet)."],
+            ["🗺️ Live-Touren Optimierung", "Prüft laufende Standart-Touren anhand der Wohnort-PLZ der Fahrer und Fahrzeugklassen. Wählbar: Schichttyp, Modus («🎯 Gezielte Tausche» oder «🔄 Kompletter Neuaufbau»), Fahrer- & Gebiets-Checkboxen. Zeigt Schwachstellen, konkrete Tausche und Fahrerpläne."],
+            ["🌐 RU/DE/EN | 🖨️ | 📨 Senden", "Übersetzt den fertigen Bericht in 2 Sek. (alle manuellen Anpassungen bleiben erhalten!), druckt ihn oder sendet ihn als PDF mit Sprachkürzel (_DE_/_RU_/_EN_) an Admins."]
+          ]
+        },
+        {
+          id: "ch8", short: "8. 🛠 Planung & Wartung", title: "8. Planung, Datenbank-Wartung & PIN ändern",
+          intro: "Massenfunktionen für Wochenpläne, gezielte Neuberechnung und den Monatsabschluss (28. bis 27.).",
+          items: [
+            ["📅 Planung", "«Woche generieren» (Leere Tage füllen oder Überschreiben); «Woche kopieren (Fakt)» inkl. Überschreibschutz; «Woche leeren»; «Fehlende Touren finden»."],
+            ["⚙️ Filter setzen (Wartung)", "Obere Felder filtern nach Tour und/oder Fahrer für Datum oder Zeitraum; Häkchen berechnen Spalten aus den Stammdaten neu; untere Auswahlfelder überschreiben Fahrer oder Auto manuell für alle gefilterten Zeilen."],
+            ["🔒 Periode schließen (2 Schritte)", "1) «Periode schließen» sichert alle Daten bis zum Stichtag auf ein Backup-Blatt; 2) «Ins Archiv exportieren» überträgt es in die externe Archivdatei."],
+            ["🔑 PIN ändern", "Ändert Ihre persönliche 4-stellige Disponenten-PIN."]
+          ]
+        },
+        {
+          id: "ch9", short: "9. 🖨️ Druckberichte", title: "9. Druckberichte",
+          intro: "Saubere HTML-Druckansichten im neuen Browser-Tab (auch direkt über «📊 Übersicht» erreichbar).",
+          items: [
+            ["🖨️ Plan drucken", "Wochenübersicht pro Fahrer mit Fahrzeug, Touren Mo–So, Tag-Stunden und Nacht-Schichten."],
+            ["🚘 Fuhrparkstruktur", "Hierarchie «Fahrzeug ➔ Fahrer ➔ Aktive Standard-Touren» inkl. Wochentagen, Zeiten und Dauer."]
+          ]
+        },
+        {
+          id: "ch10", short: "10. 🤖 Telegram PIPS Logi-BOT", title: "10. Automatisierung durch PIPS Logi-BOT in Telegram",
+          intro: "Klare Trennung zwischen Gruppen-Infos und privaten Disponenten-Meldungen, mehrsprachig für jeden Mitarbeiter (DE / RU / EN).",
+          items: [
+            ["Kanal 📋 System Info", "Auf Deutsch (+ Taste «🌐 RU / EN / DE»): Fahrzeug-/Scanner-Übernahmen, Abwesenheitsanträge, freie Extra-Touren und ein stets aktualisierter angepinnter Überblick offener Vertretungen. Meldungen von Fahrern erfordern immer «Sind Sie sicher?»."],
+            ["Privat an Disponenten", "Nur an Admins gehen: monatliche Fahrzeug-Inspektionen, Service-Alarme (bald/überfällig), Rückmeldungen auf Vertretungen (inkl. «↩️ Zurücksetzen» ohne Antrag zu schließen), Freitags-Check 15:00, Auto-Generierung Fr 16:00, Pool-Erinnerungen (Mo 14:00, Fr 10:00) sowie der PDF-Routenimport (nur für Disponenten!)."],
+            ["Pläne & Wecker für Fahrer", "Täglich 19:00 Tourenplan für morgen (oder sonntags kompakt für Mo–So je nach Fahrer-Einstellung). Ist der Plan leer, wird pausiert und Admins erhalten «Jetzt senden». Alle 5 Min. prüft der 30-Min-Wecker (für Vertretungen & Extra-Touren immer aktiv!) inkl. kompaktem [📋 PDF]-Link mit Pinch-Zoom ohne Google-Login."],
+            ["Kanal 💬 General chat (KI)", "Unter Sprachnachrichten, Videonachrichten, Audiodateien und Texten ab 20 Zeichen erscheinen [📝 Text] und [🎧 Audio]. Versteht alle Sprachen, bereinigt Füllwörter und sendet Text oder Gemini-Audio direkt privat."]
+          ]
+        }
+      ],
+      en: [
+        {
+          id: "ch1", short: "1. Login & Header", title: "1. Login, Roles & Top Bar Controls",
+          intro: "On launch, the header starts collapsed on the «📊 Summary» tab to maximize workspace. Tap the «v» arrow at the top-right to expand all tabs.",
+          items: [
+            ["🔐 Login", "On desktop via 4-digit PIN; on mobile Telegram via PIPS Logi-BOT → «PIPS TMS» login is automatic by Telegram ID."],
+            ["📅 ‹ DD.MM.YYYY ›", "Date navigation for Summary, Day, Week (snaps to Monday), and Archive. The «Today» button inside the calendar jumps to the current month."],
+            ["+ Tour", "Available on «📅 Day» and «🧩 Week» to assign a tour manually or offer an open tour to the group."],
+            ["🔍 Quick Search", "Searches simultaneously by route number (shows days & PDF), license plate (shows insurance, fuel card & PIN), last digits of fuel card, and scanner number (shows driver & car)."],
+            ["👥 Filter", "Temporarily hides selected driver columns on Day and Week boards."],
+            ["❓ | RU/EN/DE | 🌙 | 🔊 | 🔄 | ↔️", "❓ Dispatcher Guide; Language switch; 🌙/☀️ Light/Dark theme; 🔊/🔇 UI sounds; 🔄 Refresh; ↔️ Compact columns."]
+          ],
+          tip: "Clicking the PIPS TMS logo on the left logs out to the welcome screen."
+        },
+        {
+          id: "ch2", short: "2. 📊 Summary", title: "2. «📊 Summary» Tab (Operations Dashboard)",
+          intro: "Read-only operational overview with a sticky toolbar for switching between Tours, Cars, Swaps, and instant Print reports.",
+          items: [
+            ["📍 Tours", "Daily plan showing driver, car/scanner, tours, times, area, [📋 PDF] link, and status icon. Clicking a driver expands their standard weekly routes."],
+            ["🚘 Cars", "Fleet table with traffic-light filters (All / 🟢 OK / 🟡 Warning / 🔴 Critical), ODO, and km left to service. Clicking a car reveals model, oil, wash, insurance, fuel card & PIN."],
+            ["🌴 Swaps", "Read-only view: top shows unreviewed requests (with 🔁 ×N repeat badge); bottom shows approved absences with «✅ In Plan» / «⏳ Pending» status."],
+            ["🖨️ Schedule / 🖨️ Fleet", "Opens clean printable reports directly from Summary."]
+          ],
+          tip: "To approve requests or toggle «In Plan», open «🌴 Absences Schedule» under «⚙️ Tools»."
+        },
+        {
+          id: "ch3", short: "3. 📅 Day", title: "3. «📅 Day» Tab (Live Daily Board)",
+          intro: "Hourly timeline of all tours from 4_DAILY_LOG with automatic day/night and live status styling.",
+          items: [
+            ["Statuses & Colors", "⚠️ NO CAR (red card) = no vehicle assigned at tour start; pulsing red border (Conflict) = overlapping tours; steady grey border (Approved) = approved overlap."],
+            ["✏️ Edit (on hover)", "Tabs inside modal: «👤 Change» driver/car (driver's car listed first), «✂️ Split» day tour with split time & durations, «⏱️ Time» & manual location, «❌ Cancel». «✓ Approve» resolves conflicts."],
+            ["Apply until end of week", "Applies driver or time changes across remaining active days of that tour in 3_ROUTES and warns on any date conflicts."],
+            ["+ Tour & Group Offer", "Assigns extra/standard tours («⚠️ Extra Departure» overrides weekday rules). «📢 Offer Tour to Group» posts to System Info for volunteers."],
+            ["Absences on Board", "Vacation/DayOff/Sick render as grey hatched blockers. «🤝 Driver Swap» shows a header badge while still allowing split/reassignment."]
+          ]
+        },
+        {
+          id: "ch4", short: "4. 🧩 Week", title: "4. «🧩 Week» Tab (Sandbox / 6_DRAFT_LOG)",
+          intro: "Safe planning draft for upcoming weeks without affecting live logs or Telegram notifications.",
+          items: [
+            ["7-Day Matrix (Mo–Su)", "Collapse/expand individual days via «[-] / [+]». Date always snaps to Monday."],
+            ["Sidebar (Drag & Drop)", "Lists active extra tours from 3_ROUTES (collapsible via «▶»). Drag onto any driver/day — allowed weekdays are checked automatically."],
+            ["Manage Absences", "Click any grey absence block to Split (temporary return with resume date) or Cancel permanently."],
+            ["✅ Publish / 🗑️ Clear", "Moves the planned week into live 4_DAILY_LOG or clears the draft."]
+          ]
+        },
+        {
+          id: "ch5", short: "5. 🚘 Fleet & 🗄️ Archive", title: "5. «🚘 Fleet Health» & «🗄️ Archive» Tabs",
+          intro: "Vehicle health tracking, handovers, secret credentials, and historical archive viewing.",
+          items: [
+            ["Traffic Light Rules", "🔴 Red: TÜV < 1 mo, tires < 10%, service overdue; 🟡 Yellow: TÜV < 2 mo, tires < 20%, service ≤ 2000 km, missing extinguisher/first aid; 🟢 Green: OK. Manual override takes priority."],
+            ["ℹ️ Info & Plate Change", "Edit Insurance, Fuel Card & PIN. Bottom section «🔄 Change Plate» archives the old plate as Old and creates a new active copy updating logs from the chosen date."],
+            ["🔑 Transfer", "Hands over car and/or scanner («📵 Scanner Only») with ODO and timestamp."],
+            ["⚡ Update", "Quick update for tires, oil, wash, TÜV, ODO («Service Done» resets interval) and note (empty clears note)."],
+            ["🗄️ Archive", "Read-only access to closed periods stored in the external archive spreadsheet."]
+          ]
+        },
+        {
+          id: "ch6", short: "6. ⚙️ Databases", title: "6. «⚙️ Tools» — Database Management",
+          intro: "Structured editors for drivers, routes, PDFs, and leave schedules.",
+          items: [
+            ["👥 Drivers DB", "Edit Grade, Status, Licenses, Phone, Scanner, Living Place (recommended «PLZ + District», e.g. «22045 Wandsbek», for AI route optimization), Telegram ID & 3 notification toggles."],
+            ["📍 Routes DB & PDF", "Drag & drop or tap to upload a PDF (or forward to PIPS Logi-BOT in Telegram): AI extracts fields + PLZ and names the file using the 9 company masks. Existing routes offer «🔄 Update Current» (keeps link!) or «📋 Old ➔ Archive + New». «🔄 Retry PDF Analysis» handles temporary AI busy errors."],
+            ["📋 Active Routes Registry", "Wide table of Live routes with instant search ✕, type filter («⭐ Standart only»), driver filter («⚠️ No driver»), and 3 grouping modes (By Route / By Driver / By Car)."],
+            ["🌴 Absences Schedule", "Wide modal: top shows unreviewed requests with «✅», «❌», and «✕» (reset a driver's mistaken volunteer click without closing the request!); bottom shows approved absences with «⏳ ➔ ✅ In Plan» toggle + Print."]
+          ]
+        },
+        {
+          id: "ch7", short: "7. 🤖 AI Tools", title: "7. AI Tools: «🧩 Analyze New Tours» & «🗺️ Live Tours Optimization»",
+          intro: "Gemini-powered planning tools for building optimal shift combos and cutting deadhead mileage.",
+          items: [
+            ["🧩 Analyze New Tours", "Upload one or multiple PDFs — including multi-page tender packs (25+ tours at once). After clicking «Build Combos», the top block auto-collapses to maximize workspace."],
+            ["Analyzer Filters", "• «Include existing Live tours»: new PDFs only or combine with Day/Night/All Live; • «Max waiting gap»: ceiling (30 / 60 / 90 / >90 min) — AI always minimizes idle time and factors in travel; • «Target shift»: pure paid tour hours (up to 5 / 5–8 / 8+ h), inter-district transit is displayed separately."],
+            ["4 Vehicle Classes & Builder", "Hierarchy: Transp <2.8t ➔ Sprinter ➔ Sprinter long ➔ Box (Hlb). Unmatched tours can be manually added to any combo or a new one («➕»), or removed («✕») with automatic gap recalculation."],
+            ["🗺️ Live Tours Optimization", "Optimizes active Standart tours against driver home PLZs and vehicle classes. Supports Day/Night/All, Gentle swaps vs Full rebuild, driver & area checkboxes. Outputs inefficiencies, specific swaps, and per-driver schedules."],
+            ["🌐 RU/DE/EN | 🖨️ | 📨 Send", "Translates the finished report in 2 sec (preserving manual edits!), prints cleanly, or sends a language-tagged PDF to admins."]
+          ]
+        },
+        {
+          id: "ch8", short: "8. 🛠 Planning & Service", title: "8. Planning, Maintenance & PIN Change",
+          intro: "Batch week operations, selective log recalculation, and monthly period rollover (28th to 27th).",
+          items: [
+            ["📅 Planning", "Generate Week (Fill empty / Overwrite); Copy Week (with overwrite protection); Clear Week; Find Missing Tours."],
+            ["⚙️ Set Filter (Maintenance)", "Top fields filter rows by tour and/or driver for date/period; checkboxes recalculate from DB; bottom dropdowns manually override Driver or Car across all matched rows."],
+            ["🔒 Close Period (2 steps)", "1) «Close Period» backs up rows up to cutoff date while keeping future dates; 2) «Push to Archive» exports backup externally and deletes the temp sheet."],
+            ["🔑 Change PIN", "Updates your 4-digit dispatcher PIN."]
+          ]
+        },
+        {
+          id: "ch9", short: "9. 🖨️ Print Reports", title: "9. Printable Reports",
+          intro: "Clean browser print views (also accessible directly from «📊 Summary»).",
+          items: [
+            ["🖨️ Print Schedule", "Weekly driver grid (Mo–Su) with assigned car, day tour hours, and night shift totals."],
+            ["🚘 Fleet Structure", "Hierarchical view «Car ➔ Driver ➔ Active Standard Tours» with weekdays, times, and durations."]
+          ]
+        },
+        {
+          id: "ch10", short: "10. 🤖 Telegram PIPS Logi-BOT", title: "10. PIPS Logi-BOT Telegram Automation",
+          intro: "Clean separation between public group cards and private dispatcher alerts, localized per user (DE / RU / EN).",
+          items: [
+            ["📋 System Info Topic", "Posted in German (+ «🌐 RU / EN / DE» button): vehicle/scanner acceptances, absence requests, open extra tours, and a live pinned summary of open swaps & tours. Driver clicks always require confirmation."],
+            ["Admin Private Alerts", "Sent only to dispatchers: monthly vehicle reports, service alerts, volunteer responses (with «↩️ Reset» without closing request), Friday 15:00 check, Fri 16:00 auto-fill, pending pool reminders (Mo 14:00, Fri 10:00), and PDF route import (dispatchers only!)."],
+            ["Driver Schedules & Alarms", "19:00 daily schedule (or Sunday weekly summary per driver settings). Empty plans pause with an admin [Send now] button. Every 5 min checks 30-min alarms (always mandatory for swaps & extra tours!) with compact [📋 PDF] pinch-zoom viewer."],
+            ["💬 General chat (AI)", "Voice notes, video notes, forwarded audio files & texts (20+ chars) get silent [📝 Text] and [🎧 Audio] buttons. Supports any language, strips filler words, and delivers clean text or Gemini audio privately."]
+          ]
+        }
+      ]
+    };
+
+    function render() {
+      const u = UI[curLang];
+      document.getElementById('brandTitle').childNodes[0].nodeValue = u.title + ' ';
+      document.getElementById('brandSub').innerText = u.sub;
+      document.getElementById('guideSearch').placeholder = u.ph;
+      document.getElementById('btnPrint').innerText = u.print;
+      ['ru', 'de', 'en'].forEach(l => document.getElementById('btn-' + l).classList.toggle('active', l === curLang));
+
+      const q = (document.getElementById('guideSearch').value || '').toLowerCase().trim();
+      const list = CHAPTERS[curLang];
+
+      document.getElementById('tocChips').innerHTML = list.map(c =>
+        `<a class="toc-chip" href="#${c.id}">${c.short}</a>`
+      ).join('');
+
+      let cardsHtml = '';
+      let shown = 0;
+      list.forEach(c => {
+        const hay = (c.title + ' ' + c.intro + ' ' + (c.tip || '') + ' ' + c.items.map(i => i[0] + ' ' + i[1]).join(' ')).toLowerCase();
+        if (q && !hay.includes(q)) return;
+        shown++;
+        const itemsHtml = c.items.map(it =>
+          `<div class="item-row"><span class="item-badge">${it[0]}</span>${it[1]}</div>`
+        ).join('');
+        cardsHtml += `<div class="chapter-card" id="${c.id}">
+          <h2 class="chapter-title">${c.title}</h2>
+          <p class="chapter-intro">${c.intro}</p>
+          <div class="item-list">${itemsHtml}</div>
+          ${c.tip ? `<div class="tip-box">💡 ${c.tip}</div>` : ''}
+        </div>`;
+      });
+
+      if (shown === 0) {
+        cardsHtml = `<div class="chapter-card" style="text-align:center; padding:30px; opacity:0.75;"><b>${u.empty}</b></div>`;
+      }
+      document.getElementById('chaptersWrap').innerHTML = cardsHtml;
+    }
+
+    function setLang(l) {
+      curLang = l;
+      localStorage.setItem('pips_guide_lang', l);
+      render();
+    }
+
+    function onSearch() {
+      const v = document.getElementById('guideSearch').value;
+      document.getElementById('searchClear').style.display = v.length > 0 ? 'block' : 'none';
+      render();
+    }
+
+    function clearSearch() {
+      document.getElementById('guideSearch').value = '';
+      document.getElementById('searchClear').style.display = 'none';
+      render();
+    }
+
+    function applyTheme(dark) {
+      document.body.classList.toggle('dark-theme', dark);
+      document.getElementById('btnTheme').innerText = dark ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+      const next = !document.body.classList.contains('dark-theme');
+      localStorage.setItem('pips_theme', next ? 'dark' : 'light');
+      applyTheme(next);
+    }
+
+    // Init
+    (function init() {
+      let savedTheme = localStorage.getItem('pips_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme === 'dark');
+      else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.colorScheme) {
+        applyTheme(window.Telegram.WebApp.colorScheme === 'dark');
+      } else if (window.matchMedia) {
+        applyTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+
+      const urlP = new URLSearchParams(window.location.search);
+      let l = urlP.get('lang') || localStorage.getItem('pips_guide_lang') || '';
+      if (!l && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+        let lc = window.Telegram.WebApp.initDataUnsafe.user.language_code || '';
+        l = lc.startsWith('de') ? 'de' : (lc.startsWith('en') ? 'en' : 'ru');
+      }
+      if (l === 'ru' || l === 'de' || l === 'en') curLang = l;
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
