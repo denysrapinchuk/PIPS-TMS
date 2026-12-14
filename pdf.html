@@ -65,8 +65,13 @@
     }
     #pagesTrack {
       display: block;
+      width: max-content;
+      min-width: 100%;
+      padding-right: 12px;
       transform-origin: 0 0;
-      will-change: transform;
+    }
+    .textLayer {
+      touch-action: pan-x pan-y;
     }
     .pdf-page-wrap {
       position: relative;
@@ -192,7 +197,7 @@
       const prevScrollTop = area.scrollTop;
 
       const availableWidth = Math.max(280, Math.min(area.clientWidth - 16, 980));
-      const baseDpr = Math.min(Math.max(window.devicePixelRatio || 1, 2.0), 2.5);
+      const baseDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.0);
       document.getElementById('zoomLabel').textContent = Math.round(zoomFactor * 100) + '%';
 
       const frag = document.createDocumentFragment();
@@ -201,8 +206,8 @@
         const baseViewport = page.getViewport({ scale: 1 });
         const fitScale = (availableWidth / baseViewport.width) * zoomFactor;
         const cssViewport = page.getViewport({ scale: fitScale });
-        // Ограничиваем ширину растра 2400px для чёткого QR-кода без перерасхода памяти
-        const effDpr = Math.min(baseDpr, 2400 / Math.max(1, cssViewport.width));
+        // Ограничиваем ширину растра 1600px для чёткого QR-кода без перерасхода памяти
+        const effDpr = Math.min(baseDpr, 1600 / Math.max(1, cssViewport.width));
         const renderViewport = page.getViewport({ scale: fitScale * effDpr });
 
         const wrap = document.createElement('div');
