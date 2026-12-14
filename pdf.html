@@ -2,149 +2,144 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PIPS Logistics — PDF Viewer</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --bg-canvas: #161f2c;
-      --bg-header: #264027;
+      --bg-dark: #161f2c;
+      --bg-olive: #264027;
       --gold: #d97706;
       --gold-light: #fbbf24;
       --cream: #f5f5f4;
       --burgundy: #6b1d2f;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 0;
-      background: var(--bg-canvas); color: var(--cream);
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg-dark); color: var(--cream);
       font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+      display: flex; flex-direction: column; overflow: hidden;
+      overscroll-behavior: none;
     }
     .top-bar {
-      background: var(--bg-header);
+      background: var(--bg-olive);
       border-bottom: 2px solid var(--gold);
-      padding: 8px 12px;
+      padding: 8px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       flex-shrink: 0; z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      touch-action: none;
     }
     .title-wrap {
-      display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+      font-weight: 800; font-size: 14px; color: var(--cream);
     }
-    .title-text {
-      font-weight: 800; font-size: 14px; white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis; color: var(--cream);
-    }
+    .title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .page-badge {
-      font-size: 11px; font-weight: 700; color: var(--gold-light);
-      background: rgba(0, 0, 0, 0.28); padding: 2px 7px; border-radius: 10px;
+      background: rgba(217, 119, 6, 0.22); color: var(--gold-light);
+      border: 1px solid rgba(217, 119, 6, 0.5);
+      border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 700;
       white-space: nowrap; flex-shrink: 0;
     }
-    .controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .btn {
+    .tools { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .t-btn {
       background: rgba(245, 245, 244, 0.12); color: var(--cream);
-      border: 1px solid rgba(245, 245, 244, 0.22); border-radius: 6px;
+      border: 1px solid rgba(245, 245, 244, 0.22); border-radius: 7px;
       height: 32px; min-width: 32px; padding: 0 8px;
-      font-size: 14px; font-weight: bold; cursor: pointer;
+      font-weight: 800; font-size: 14px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      text-decoration: none;
     }
-    .btn:active { background: var(--gold); color: #161f2c; }
-    .btn-close { background: var(--burgundy); border-color: rgba(251, 191, 36, 0.45); }
-
+    .t-btn:active { background: var(--gold); color: #161f2c; }
+    .t-btn-close { background: rgba(107, 29, 47, 0.7); border-color: rgba(251, 191, 36, 0.45); }
     .viewer-area {
       flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
       padding: 12px 8px 24px 8px;
-      display: flex; flex-direction: column; gap: 12px;
+      display: block;
+      touch-action: pan-x pan-y;
+      position: relative;
+    }
+    #pagesTrack {
+      display: block;
+      transform-origin: 0 0;
+      will-change: transform;
     }
     .pdf-page-wrap {
       background: #ffffff;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
       border-radius: 4px; overflow: hidden;
-      flex-shrink: 0;
-      margin: 0 auto;
+      margin: 0 auto 12px auto;
     }
     .pdf-page-wrap canvas { display: block; }
-
-    .state-box {
-      margin: auto; text-align: center; padding: 24px 20px; max-width: 340px;
+    .status-box {
+      margin: auto; text-align: center; padding: 28px 20px; max-width: 380px;
       background: #202c26; border: 1px solid rgba(217, 119, 6, 0.4);
-      border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      margin-top: 15vh;
     }
     .spinner {
-      width: 34px; height: 34px; margin: 0 auto 12px auto;
-      border: 3px solid rgba(245, 245, 244, 0.18);
-      border-top-color: var(--gold-light); border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      width: 36px; height: 36px; margin: 0 auto 12px auto;
+      border: 4px solid rgba(251, 191, 36, 0.2); border-top-color: var(--gold-light);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .fallback-btn {
-      display: inline-block; margin-top: 14px; padding: 11px 18px;
-      background: var(--gold); color: #161f2c; font-weight: 800; font-size: 14px;
-      border-radius: 8px; text-decoration: none;
+      margin-top: 14px; display: inline-block; padding: 10px 16px;
+      background: var(--gold); color: #161f2c; font-weight: 800;
+      border-radius: 8px; text-decoration: none; font-size: 13px;
     }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <div class="title-wrap">
-      <span class="title-text" id="docTitle">📋 PDF</span>
-      <span class="page-badge" id="pageInfo" style="display:none;"></span>
+      <span>📋</span>
+      <span class="title-text" id="docTitle">PDF</span>
+      <span class="page-badge" id="pageCount" style="display:none;"></span>
     </div>
-    <div class="controls">
-      <button class="btn" onclick="changeZoom(-0.2)" title="Zoom Out">−</button>
-      <button class="btn" onclick="resetZoom()" id="zoomLabel" style="font-size:12px;">100%</button>
-      <button class="btn" onclick="changeZoom(0.2)" title="Zoom In">+</button>
-      <a class="btn" id="driveLinkBtn" href="#" target="_blank" rel="noopener noreferrer" title="Google Drive">↗</a>
-      <button class="btn btn-close" onclick="closeViewer()" title="Close">✕</button>
+    <div class="tools">
+      <button class="t-btn" onclick="changeZoom(-0.25)" title="Zoom out">−</button>
+      <button class="t-btn" id="zoomPct" onclick="resetZoom()" style="font-size:12px; min-width:46px;">100%</button>
+      <button class="t-btn" onclick="changeZoom(0.25)" title="Zoom in">+</button>
+      <button class="t-btn" onclick="openExternalDrive()" title="Google Drive">↗</button>
+      <button class="t-btn t-btn-close" onclick="closeViewer()" title="Close">✕</button>
     </div>
   </div>
 
   <div class="viewer-area" id="viewerArea">
-    <div class="state-box" id="loadingBox">
+    <div class="status-box" id="statusBox">
       <div class="spinner"></div>
-      <div id="loadingText" style="font-weight:bold; font-size:14px;">PDF wird geladen...</div>
+      <div id="statusText" style="font-weight:bold; font-size:14px;">⏳ PDF wird geladen... / Загрузка PDF...</div>
     </div>
+    <div id="pagesTrack"></div>
   </div>
 
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-    const PROXY_BASE = 'https://143-47-189-29.nip.io/webhook/pips-pdf';
-    const params = new URLSearchParams(window.location.search);
-    const fileId = (params.get('id') || '').trim();
-    const docTitle = (params.get('title') || '').trim();
-    const driveUrl = fileId ? ('https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/view') : '#';
-
-    // Определяем язык интерфейса просмотрщика (DE по умолчанию)
-    let lang = 'de';
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
-      const lc = ((window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user && window.Telegram.WebApp.initDataUnsafe.user.language_code) || '').toLowerCase();
-      if (lc.startsWith('ru') || lc.startsWith('uk')) lang = 'ru';
-      else if (lc.startsWith('en')) lang = 'en';
-    } else {
-      const navL = (navigator.language || '').toLowerCase();
-      if (navL.startsWith('ru') || navL.startsWith('uk')) lang = 'ru';
-      else if (navL.startsWith('en')) lang = 'en';
     }
 
-    const T = {
-      de: { loading: 'PDF wird geladen...', errNoId: 'PDF-ID fehlt.', errAccess: 'Kein direkter Zugriff auf diese PDF-Datei. Der Disponent wurde automatisch informiert.', errLoad: 'PDF konnte nicht direkt geladen werden.', openDrive: 'In Google Drive öffnen ↗', pages: 'S.' },
-      ru: { loading: 'Загрузка PDF...', errNoId: 'Не указан ID файла PDF.', errAccess: 'Нет прямого доступа к файлу PDF. Диспетчер уже автоматически уведомлён.', errLoad: 'Не удалось загрузить PDF напрямую.', openDrive: 'Открыть в Google Drive ↗', pages: 'стр.' },
-      en: { loading: 'Loading PDF...', errNoId: 'Missing PDF file ID.', errAccess: 'Direct access to this PDF is restricted. The dispatcher has been notified automatically.', errLoad: 'Could not load PDF directly.', openDrive: 'Open in Google Drive ↗', pages: 'p.' }
-    };
-    const L = T[lang] || T.de;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-    document.getElementById('docTitle').textContent = docTitle ? ('📋 ' + docTitle) : '📋 PDF';
-    document.getElementById('loadingText').textContent = L.loading;
-    document.getElementById('driveLinkBtn').href = driveUrl;
+    const params = new URLSearchParams(window.location.search);
+    const fileId = (params.get('id') || '').trim();
+    const docTitle = (params.get('title') || 'Tour PDF').trim();
+    document.getElementById('docTitle').innerText = docTitle;
+    document.title = docTitle + ' — PIPS PDF';
 
+    const PROXY_URL = 'https://143-47-189-29.nip.io/webhook/pips-pdf-proxy';
     let pdfDoc = null;
-    let zoomFactor = 1.0;
-    let renderToken = 0;
+    let currentScale = 1.0;
+    let isRendering = false;
+    let renderQueued = false;
+    let pendingScrollRestore = null;
+
+    function openExternalDrive() {
+      if (!fileId) return;
+      window.open('https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/view', '_blank');
+    }
 
     function closeViewer() {
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
@@ -156,30 +151,35 @@
     }
 
     function showError(msg) {
-      const area = document.getElementById('viewerArea');
-      area.innerHTML = `
-        <div class="state-box">
-          <div style="font-size:28px; margin-bottom:8px;">📄⚠️</div>
-          <div style="font-size:14px; line-height:1.45;">${msg}</div>
-          ${fileId ? `<a class="fallback-btn" href="${driveUrl}" target="_blank" rel="noopener noreferrer">${L.openDrive}</a>` : ''}
-        </div>`;
+      const box = document.getElementById('statusBox');
+      box.style.display = 'block';
+      box.innerHTML = `<div style="font-size:28px; margin-bottom:8px;">⚠️</div>
+        <div style="font-weight:bold; font-size:14px; margin-bottom:6px;">${msg}</div>
+        ${fileId ? `<a class="fallback-btn" href="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view" target="_blank">↗ Google Drive</a>` : ''}`;
     }
 
     async function renderAllPages() {
       if (!pdfDoc) return;
-      const myToken = ++renderToken;
+      if (isRendering) { renderQueued = true; return; }
+      isRendering = true;
+
       const area = document.getElementById('viewerArea');
-      area.innerHTML = '';
+      const track = document.getElementById('pagesTrack');
+      document.getElementById('statusBox').style.display = 'none';
+      document.getElementById('zoomPct').innerText = Math.round(currentScale * 100) + '%';
 
-      const availableWidth = Math.max(280, Math.min(area.clientWidth - 16, 980));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      document.getElementById('zoomLabel').textContent = Math.round(zoomFactor * 100) + '%';
+      const prevScrollLeft = area.scrollLeft;
+      const prevScrollTop = area.scrollTop;
 
-      for (let num = 1; num <= pdfDoc.numPages; num++) {
-        if (myToken !== renderToken) return;
-        const page = await pdfDoc.getPage(num);
+      const availableWidth = Math.min(area.clientWidth - 16, 980);
+      // Повышенный DPR гарантирует бритвенно чёткий QR-код и шрифты даже на малом зуме
+      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2.25), 3);
+
+      const frag = document.createDocumentFragment();
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
         const baseViewport = page.getViewport({ scale: 1 });
-        const fitScale = (availableWidth / baseViewport.width) * zoomFactor;
+        const fitScale = (availableWidth / baseViewport.width) * currentScale;
         const cssViewport = page.getViewport({ scale: fitScale });
         const renderViewport = page.getViewport({ scale: fitScale * dpr });
 
@@ -194,50 +194,164 @@
         canvas.style.height = Math.floor(cssViewport.height) + 'px';
 
         wrap.appendChild(canvas);
-        area.appendChild(wrap);
+        frag.appendChild(wrap);
 
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+      }
+
+      track.style.transform = '';
+      track.innerHTML = '';
+      track.appendChild(frag);
+
+      if (pendingScrollRestore) {
+        area.scrollLeft = Math.max(0, pendingScrollRestore.left);
+        area.scrollTop = Math.max(0, pendingScrollRestore.top);
+        pendingScrollRestore = null;
+      } else {
+        area.scrollLeft = prevScrollLeft;
+        area.scrollTop = prevScrollTop;
+      }
+
+      isRendering = false;
+      if (renderQueued) {
+        renderQueued = false;
+        renderAllPages();
       }
     }
 
     function changeZoom(delta) {
-      zoomFactor = Math.max(0.6, Math.min(2.6, +(zoomFactor + delta).toFixed(2)));
+      let next = Math.round((currentScale + delta) * 100) / 100;
+      if (next < 0.6) next = 0.6;
+      if (next > 3.5) next = 3.5;
+      if (next === currentScale) return;
+      currentScale = next;
       renderAllPages();
     }
 
     function resetZoom() {
-      zoomFactor = 1.0;
+      currentScale = 1.0;
       renderAllPages();
     }
 
+    // --- НАТИВНЫЙ PINCH-TO-ZOOM (2 ПАЛЬЦА) + ДВОЙНОЙ ТАП ДЛЯ ПЕРЕРИСОВКИ ВЕКТОРНОГО PDF ---
+    (function setupPinchZoom() {
+      const area = document.getElementById('viewerArea');
+      const track = document.getElementById('pagesTrack');
+      let pinching = false;
+      let startDist = 0;
+      let startScale = 1.0;
+      let visualRatio = 1.0;
+      let originX = 0;
+      let originY = 0;
+      let startScrollLeft = 0;
+      let startScrollTop = 0;
+      let midClientX = 0;
+      let midClientY = 0;
+      let lastTapTime = 0;
+
+      function getDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+
+      area.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 2) {
+          pinching = true;
+          startDist = getDist(e.touches[0], e.touches[1]);
+          startScale = currentScale;
+          visualRatio = 1.0;
+          const rect = area.getBoundingClientRect();
+          midClientX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+          midClientY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+          startScrollLeft = area.scrollLeft;
+          startScrollTop = area.scrollTop;
+          originX = startScrollLeft + midClientX;
+          originY = startScrollTop + midClientY;
+          track.style.transformOrigin = originX + 'px ' + originY + 'px';
+        } else if (e.touches.length === 1 && !pinching) {
+          const now = Date.now();
+          if (now - lastTapTime < 280) {
+            lastTapTime = 0;
+            const rect = area.getBoundingClientRect();
+            const tapX = e.touches[0].clientX - rect.left;
+            const tapY = e.touches[0].clientY - rect.top;
+            const targetScale = currentScale > 1.25 ? 1.0 : 1.8;
+            const ratio = targetScale / currentScale;
+            pendingScrollRestore = {
+              left: (area.scrollLeft + tapX) * ratio - tapX,
+              top: (area.scrollTop + tapY) * ratio - tapY
+            };
+            currentScale = targetScale;
+            renderAllPages();
+          } else {
+            lastTapTime = now;
+          }
+        }
+      }, { passive: true });
+
+      area.addEventListener('touchmove', function(e) {
+        if (!pinching || e.touches.length !== 2) return;
+        e.preventDefault();
+        const dist = getDist(e.touches[0], e.touches[1]);
+        if (startDist <= 0) return;
+        let rawRatio = dist / startDist;
+        let targetScale = startScale * rawRatio;
+        if (targetScale < 0.6) targetScale = 0.6;
+        if (targetScale > 3.5) targetScale = 3.5;
+        visualRatio = targetScale / startScale;
+        track.style.transform = 'scale(' + visualRatio.toFixed(4) + ')';
+        document.getElementById('zoomPct').innerText = Math.round(targetScale * 100) + '%';
+      }, { passive: false });
+
+      function finishPinch() {
+        if (!pinching) return;
+        pinching = false;
+        let nextScale = Math.round((startScale * visualRatio) * 100) / 100;
+        if (nextScale < 0.6) nextScale = 0.6;
+        if (nextScale > 3.5) nextScale = 3.5;
+
+        if (Math.abs(nextScale - currentScale) < 0.03) {
+          track.style.transform = '';
+          document.getElementById('zoomPct').innerText = Math.round(currentScale * 100) + '%';
+          return;
+        }
+        const ratio = nextScale / currentScale;
+        pendingScrollRestore = {
+          left: (startScrollLeft + midClientX) * ratio - midClientX,
+          top: (startScrollTop + midClientY) * ratio - midClientY
+        };
+        currentScale = nextScale;
+        renderAllPages();
+      }
+
+      area.addEventListener('touchend', function(e) {
+        if (e.touches.length < 2) finishPinch();
+      }, { passive: true });
+      area.addEventListener('touchcancel', finishPinch, { passive: true });
+    })();
+
     async function loadPdf() {
-      if (!fileId) { showError(L.errNoId); return; }
+      if (!fileId) {
+        showError('PDF ID fehlt / Не указан ID файла PDF');
+        return;
+      }
       try {
-        const url = `${PROXY_BASE}?id=${encodeURIComponent(fileId)}&title=${encodeURIComponent(docTitle)}`;
-        const resp = await fetch(url);
-        if (resp.status === 403) {
-          showError(L.errAccess);
-          return;
+        const resp = await fetch(PROXY_URL + '?id=' + encodeURIComponent(fileId) + '&key=pips2026');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const arrayBuf = await resp.arrayBuffer();
+        const header = new TextDecoder().decode(arrayBuf.slice(0, 5));
+        if (!header.startsWith('%PDF')) {
+          throw new Error('Google Drive hat keine PDF-Datei geliefert (Zugriff prüfen)');
         }
-        if (!resp.ok) {
-          showError(L.errLoad);
-          return;
-        }
-        const buf = await resp.arrayBuffer();
-        // Дополнительная проверка сигнатуры %PDF на клиенте
-        const head = new Uint8Array(buf.slice(0, 4));
-        if (!(head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46)) {
-          showError(L.errAccess);
-          return;
-        }
-        pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
-        const pageInfo = document.getElementById('pageInfo');
-        pageInfo.textContent = pdfDoc.numPages + ' ' + L.pages;
-        pageInfo.style.display = 'inline-block';
+        pdfDoc = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+        const badge = document.getElementById('pageCount');
+        badge.innerText = pdfDoc.numPages + ' S.';
+        badge.style.display = 'inline-block';
         await renderAllPages();
-      } catch (e) {
-        showError(L.errLoad);
+      } catch (err) {
+        showError('Fehler beim Laden / Ошибка загрузки: ' + (err.message || err));
       }
     }
 
