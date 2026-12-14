@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PIPS Logistics — Инструкция водителя</title>
+  <title>PIPS Logistics — Driver Guide</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -45,11 +45,11 @@
       flex: 1; max-width: 480px; width: 100%; margin: 0 auto;
       padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .progress-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
-    .dot { width: 28px; height: 5px; border-radius: 3px; background: rgba(245,245,244,0.18); transition: 0.2s; cursor: pointer; }
-    .dot.active { background: var(--gold-light); width: 42px; }
+    .progress-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
+    .dot { width: 22px; height: 5px; border-radius: 3px; background: rgba(245,245,244,0.18); transition: 0.2s; cursor: pointer; }
+    .dot.active { background: var(--gold-light); width: 34px; }
 
-    .slide { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.25s ease; }
+    .slide { display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.22s ease; }
     .slide.active { display: flex; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -57,19 +57,19 @@
       display: inline-block; width: max-content;
       background: rgba(217, 119, 6, 0.2); color: var(--gold-light);
       border: 1px solid var(--gold); padding: 4px 12px; border-radius: 20px;
-      font-size: 12px; font-weight: 800; letter-spacing: 0.5px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.5px;
     }
-    .slide-title { font-size: 20px; font-weight: 800; margin: 0; line-height: 1.25; color: var(--cream); }
-    .slide-desc { font-size: 14px; line-height: 1.5; color: #cbd5e1; margin: 0; }
+    .slide-title { font-size: 19px; font-weight: 800; margin: 0; line-height: 1.25; color: var(--cream); }
+    .slide-desc { font-size: 13.5px; line-height: 1.45; color: #cbd5e1; margin: 0; }
 
     .phone-mockup {
       background: #111924; border: 2px solid rgba(217, 119, 6, 0.45);
-      border-radius: 18px; padding: 14px; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
-      display: flex; flex-direction: column; gap: 10px;
+      border-radius: 16px; padding: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; gap: 8px;
     }
     .mock-header {
-      background: var(--bg-olive); padding: 8px 12px; border-radius: 10px;
-      font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-olive); padding: 8px 10px; border-radius: 10px;
+      font-size: 12.5px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;
       border-bottom: 2px solid var(--gold);
     }
     .mock-bubble {
@@ -79,14 +79,20 @@
     .mock-btn {
       background: var(--bg-olive-deep); color: var(--cream);
       border: 1px solid var(--gold); border-left: 5px solid var(--gold-light);
-      padding: 12px 14px; border-radius: 10px; font-weight: bold; font-size: 14px;
+      padding: 10px 12px; border-radius: 10px; font-weight: bold; font-size: 13px;
       display: flex; align-items: center; justify-content: space-between;
     }
     .mock-btn.secondary { background: #1e293b; }
     .mock-btn.burgundy { background: var(--burgundy); }
+    .mock-btn.teal { background: #1e3a4c; }
+    .mock-inline-row { display: flex; gap: 6px; }
+    .mock-inline-pill {
+      flex: 1; text-align: center; background: #263344; border: 1px solid rgba(251,191,36,0.4);
+      padding: 7px 8px; border-radius: 8px; font-size: 12px; font-weight: bold;
+    }
     .mock-bottom-bar {
       background: #1b2636; border-top: 1px solid rgba(255,255,255,0.1);
-      padding: 8px; border-radius: 10px; display: flex; align-items: center; gap: 8px;
+      padding: 7px; border-radius: 10px; display: flex; align-items: center; gap: 8px;
     }
     .mock-blue-pill {
       background: #2563eb; color: #fff; font-weight: bold; font-size: 12px;
@@ -95,13 +101,13 @@
     }
     .tip-box {
       background: rgba(20, 83, 45, 0.35); border: 1px solid rgba(217, 119, 6, 0.4);
-      padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.4; color: #fde68a;
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.4; color: #fde68a;
     }
 
-    .nav-bar { display: flex; gap: 12px; margin-top: 18px; }
+    .nav-bar { display: flex; gap: 12px; margin-top: 16px; }
     .nav-btn {
-      flex: 1; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: bold;
-      cursor: pointer; border: none;
+      flex: 1; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: bold;
+      cursor: pointer; border: none; display: flex; align-items: center; justify-content: center;
     }
     .btn-prev { background: #263344; color: var(--cream); }
     .btn-next { background: var(--gold); color: #161f2c; }
@@ -124,85 +130,130 @@
     <div>
       <div class="progress-dots" id="dots"></div>
 
-      <!-- СЛАЙД 1 -->
+      <!-- СЛАЙД 1: АВТОРИЗАЦИЯ И ЯЗЫК -->
       <div class="slide active" id="slide-0">
-        <span class="step-badge" data-t="s1_badge">ШАГ 1 ИЗ 5 • АВТОРИЗАЦИЯ</span>
-        <h2 class="slide-title" data-t="s1_title">Первый вход в Бот и Группу</h2>
-        <p class="slide-desc" data-t="s1_desc">Откройте наш бот в Telegram (на аватарке Золотой Робот «PIPS • BOT») и нажмите /start.</p>
+        <span class="step-badge" data-t="s1_badge">ШАГ 1 ИЗ 7 • АВТОРИЗАЦИЯ И ЯЗЫК</span>
+        <h2 class="slide-title" data-t="s1_title">Первый вход в PIPS Logi-BOT и выбор языка</h2>
+        <p class="slide-desc" data-t="s1_desc">Откройте бот <b>PIPS Logi-BOT</b> в Telegram и нажмите /start.</p>
         <div class="phone-mockup">
-          <div class="mock-header"><span>🤖 PIPS Logistics Bot</span><span>PIPS • BOT</span></div>
-          <div class="mock-bubble" data-t="s1_mock1">👋 Добро пожаловать в PIPS • BOT!<br>🆔 Ваш ID: <b>277738259</b><br>Нажмите кнопку ниже для входа:</div>
-          <div class="mock-btn"><span>📱 Отправить контакт / Share Contact</span><span>👆</span></div>
-          <div class="mock-btn secondary"><span>👥 Вступить в группу PIPS Logistics</span><span>👉</span></div>
+          <div class="mock-header"><span>🤖 PIPS Logi-BOT</span><span>PIPS TMS</span></div>
+          <div class="mock-bubble" data-t="s1_mock1">👋 Добро пожаловать!<br>🆔 Ваш ID: <b>277738259</b><br>Нажмите кнопку ниже для входа:</div>
+          <div class="mock-btn" data-t="s1_btn1"><span>📱 Отправить контакт / Share Contact</span><span>👆</span></div>
+          <div class="mock-inline-row">
+            <div class="mock-inline-pill">🇩🇪 Deutsch</div>
+            <div class="mock-inline-pill">🇷🇺 Русский</div>
+            <div class="mock-inline-pill">🇬🇧 English</div>
+          </div>
+          <div class="mock-btn secondary" data-t="s1_btn2"><span>👥 Вступить в группу PIPS Logistics</span><span>👉</span></div>
         </div>
-        <div class="tip-box" data-t="s1_tip">💡 Если ваш номер в Telegram отличается от рабочего — просто перешлите сообщение со своим ID диспетчеру, и он подключит вас за 10 секунд.</div>
+        <div class="tip-box" data-t="s1_tip">💡 Выбранный язык автоматически сохраняется для всех уведомлений и расписания. Если номер в Telegram отличается от рабочего — перешлите свой ID диспетчеру.</div>
       </div>
 
-      <!-- СЛАЙД 2 -->
+      <!-- СЛАЙД 2: КАБИНЕТ И БЫСТРЫЙ ПОИСК -->
       <div class="slide" id="slide-1">
-        <span class="step-badge" data-t="s2_badge">ШАГ 2 ИЗ 5 • ЗАПУСК И ПОИСК</span>
-        <h2 class="slide-title" data-t="s2_title">Кнопка входа PIPS TMS и Быстрый поиск 🔍</h2>
-        <p class="slide-desc" data-t="s2_desc">После регистрации пароли не нужны. Внутри бота всегда доступна кнопка входа в ваш личный кабинет:</p>
+        <span class="step-badge" data-t="s2_badge">ШАГ 2 ИЗ 7 • КАБИНЕТ И ПОИСК</span>
+        <h2 class="slide-title" data-t="s2_title">Запуск PIPS TMS и Быстрый поиск 🔍</h2>
+        <p class="slide-desc" data-t="s2_desc">Входите в кабинет в 1 тап без пароля через закреплённую синюю кнопку внизу чата:</p>
         <div class="phone-mockup">
-          <div class="mock-header"><span>👤 Кабинет водителя</span><span>🔍 | 📖 | 🌐 | 🌙</span></div>
-          <div class="mock-btn"><span>💻 PIPS TMS (Кнопка в чате бота)</span><span>👆</span></div>
+          <div class="mock-header"><span>👤 Кабинет водителя</span><span>🔍 | 📖 | RU | 🌙 | 🔊</span></div>
           <div class="mock-bottom-bar">
             <div class="mock-blue-pill">💻 PIPS TMS</div>
             <div style="color:#64748b; font-size:12px;">Сообщение...</div>
           </div>
+          <div class="mock-bubble" data-t="s2_mock1">
+            • <b>🔍 Лупа:</b> ищет PDF маршрута, ПИН топливной карты (даже по последним цифрам) и у кого находится сканер!<br>
+            • <b>RU/DE/EN</b>, <b>🌙/☀️</b>, <b>🔊/🔇</b> — язык, тема (День/Ночь) и звуки интерфейса.
+          </div>
         </div>
-        <div class="tip-box" data-t="s2_tip">🔍 Кнопка «Лупа» вверху кабинета позволяет за 1 секунду найти PDF-карту тура, ПИН-код топливной карты (даже по последним цифрам карты) или узнать, у кого из водителей находится нужный сканер!</div>
+        <div class="tip-box" data-t="s2_tip">💡 Смена языка в шапке WebApp сразу обновляет и язык ваших сообщений в Telegram-боте!</div>
       </div>
 
-      <!-- СЛАЙД 3 -->
+      <!-- СЛАЙД 3: ПРИЁМ АВТО ИЛИ СКАНЕРА -->
       <div class="slide" id="slide-2">
-        <span class="step-badge" data-t="s3_badge">ШАГ 3 ИЗ 5 • КАЖДАЯ СМЕНА</span>
-        <h2 class="slide-title" data-t="s3_title">🔑 Принять авто или сканер (за 15 секунд)</h2>
-        <p class="slide-desc" data-t="s3_desc">Перед выездом нажмите первую зеленую кнопку «Принять авто / сканер»:</p>
+        <span class="step-badge" data-t="s3_badge">ШАГ 3 ИЗ 7 • ПЕРЕД СМЕНОЙ</span>
+        <h2 class="slide-title" data-t="s3_title">🔑 Принять авто / сканер (за 15 сек)</h2>
+        <p class="slide-desc" data-t="s3_desc">Перед началом работы нажмите первую зелёную кнопку:</p>
         <div class="phone-mockup">
-          <div class="mock-btn"><span>🔑 Принять авто / сканер</span><span>1️⃣</span></div>
+          <div class="mock-btn" data-t="s3_btn"><span>🔑 Принять авто / сканер</span><span>1️⃣</span></div>
           <div class="mock-bubble" data-t="s3_mock1">
-            • <b>Автомобиль:</b> выбирается автоматически (или выберите «📵 Только сканер»)<br>
-            • <b>Номер сканера и Пробег:</b> уже подставлены с прошлого раза — просто проверьте или обновите пробег!<br>
-            • <b>Время принятия:</b> укажите фактическое время (не старше 3 часов).
+            • <b>Автомобиль:</b> выбирается сам (или выберите <b>«📵 Только сканер»</b>, если принимаете только сканер).<br>
+            • <b>Сканер и Пробег:</b> уже подставлены с прошлого раза — проверьте и введите актуальный пробег!<br>
+            • <b>Время:</b> укажите время приёмки (не старше 3 часов).
           </div>
         </div>
-        <div class="tip-box" data-t="s3_tip">💡 За 30 минут до начала вашего тура бот пришлет напоминание с кнопкой <b>«📋 PDF»</b> рядом с номером маршрута!</div>
+        <div class="tip-box" data-t="s3_tip">💡 После проверки данных нажмите «Отправить» — экран «✅ Успешно!» подтвердит сохранение в базе.</div>
       </div>
 
-      <!-- СЛАЙД 4 -->
+      <!-- СЛАЙД 4: ЕЖЕМЕСЯЧНЫЙ ОТЧЁТ -->
       <div class="slide" id="slide-3">
-        <span class="step-badge" data-t="s4_badge">ШАГ 4 ИЗ 5 • РАЗ В МЕСЯЦ</span>
-        <h2 class="slide-title" data-t="s4_title">📋 Ежемесячный отчет по авто</h2>
-        <p class="slide-desc" data-t="s4_desc">Все поля в отчете автоматически заполняются данными прошлого осмотра, чтобы вы не вводили их заново:</p>
+        <span class="step-badge" data-t="s4_badge">ШАГ 4 ИЗ 7 • РАЗ В МЕСЯЦ</span>
+        <h2 class="slide-title" data-t="s4_title">📋 Ежемесячный отчёт по авто</h2>
+        <p class="slide-desc" data-t="s4_desc">Все поля уже заполнены данными вашего прошлого осмотра:</p>
         <div class="phone-mockup">
-          <div class="mock-btn secondary"><span>📋 Ежемесячный отчет</span><span>2️⃣</span></div>
+          <div class="mock-btn secondary" data-t="s4_btn"><span>📋 Ежемесячный отчет</span><span>2️⃣</span></div>
           <div class="mock-bubble" data-t="s4_mock1">
-            1. Проверьте <b>Пробег (KM-Stand)</b> и остаток <b>Шин (%)</b>.<br>
-            2. Отметьте уровень <b>Масла</b>, наличие <b>Огнетушителя, Аптечки, Жилета и Обуви</b>.<br>
-            3. Укажите актуальную <b>Дату мойки</b> и <b>TÜV</b>.<br>
-            4. Если есть поломка — напишите в поле <b>Заметки</b>.
+            1. Обновите <b>Пробег (KM-Stand)</b> и остаток <b>Шин (%)</b>.<br>
+            2. Проверьте <b>Масло, Огнетушитель, Аптечку, Жилет и Обувь</b>.<br>
+            3. Укажите свежую <b>Дату мойки</b> и <b>TÜV</b>.<br>
+            4. Опишите любые замечания в поле <b>Заметки</b>.
           </div>
         </div>
-        <div class="tip-box" data-t="s4_tip">💡 Если мало масла или износ шин критический — система сама выделит ваш отчет сигналом внимания для диспетчера.</div>
+        <div class="tip-box" data-t="s4_tip">💡 При низком масле, износе шин или приближении ТО диспетчер сразу получит сигнал внимания.</div>
       </div>
 
-      <!-- СЛАЙД 5 -->
+      <!-- СЛАЙД 5: ЗАЯВКИ И БИРЖА ПОДМЕН -->
       <div class="slide" id="slide-4">
-        <span class="step-badge" data-t="s5_badge">ШАГ 5 ИЗ 5 • ГРАФИК, ОТГУЛЫ И ПОДМЕНЫ</span>
-        <h2 class="slide-title" data-t="s5_title">🌴 Отпуск, 🏖️ Отгул и 🤝 Подмена</h2>
-        <p class="slide-desc" data-t="s5_desc">Подавайте заявки и берите дополнительные туры прямо со смартфона:</p>
+        <span class="step-badge" data-t="s5_badge">ШАГ 5 ИЗ 7 • ОТГУЛЫ И ПОДМЕНЫ</span>
+        <h2 class="slide-title" data-t="s5_title">🌴 Заявки и 🤝 Подмены / Экстра-туры</h2>
+        <p class="slide-desc" data-t="s5_desc">Оформляйте отгулы или берите свободные туры прямо в приложении и в группе:</p>
         <div class="phone-mockup">
-          <div class="mock-btn burgundy"><span>🌴 Отпуск / Отгул / Подмена</span><span>3️⃣</span></div>
+          <div class="mock-btn burgundy" data-t="s5_btn1"><span>🌴 Отпуск / Отгул / Подмена</span><span>3️⃣</span></div>
+          <div class="mock-btn teal" data-t="s5_btn2"><span>🤝 Подмены и Экстра-туры (N)</span><span>4️⃣</span></div>
           <div class="mock-bubble" data-t="s5_mock1">
-            • <b>🏖️ Отгул (до 2 дней подряд):</b> укажите даты — система сама покажет в группе ваши туры по этим дням для поиска замены.<br>
-            • <b>🤝 Подмена (на часть дня / часы):</b> выберите дату и точный отрезок времени (например, <code>08:00 – 13:00</code>), когда вас нужно подменить!<br>
-            • <b>🌴 Отпуск / 💊 Больничный:</b> выберите даты начала и окончания.<br><br>
-            • <b>Каждый вечер в 19:00:</b> бот присылает вам расписание на завтра.<br>
-            • <b>Ветка 📋 System Info:</b> нажимайте кнопку <b>«🙋‍♂️ Готов подменить / Я готов поехать!»</b> под карточками, чтобы взять свободный тур!
+            • <b>🏖️ Отгул:</b> до 2 дней подряд — система сама приложит ваши туры.<br>
+            • <b>🤝 Подмена:</b> одна дата и точные часы (напр. <code>08:00 – 13:00</code>).<br>
+            • <b>Закреп в 📋 System Info:</b> всегда виден актуальный список открытых подмен и свободных экстра-туров!
           </div>
         </div>
-        <div class="tip-box" data-t="s5_tip">🔔 Как только диспетчер одобрит вашу заявку или назначит вам свободный тур — бот мгновенно пришлет вам уведомление!</div>
+        <div class="tip-box" data-t="s5_tip">🛡️ При отклике бот всегда спросит <b>«Вы уверены?»</b> (Да / Отмена), чтобы исключить случайные нажатия. После одобрения диспетчером придёт уведомление в личку!</div>
+      </div>
+
+      <!-- СЛАЙД 6: НАСТРОЙКИ, БУДИЛЬНИКИ И PDF -->
+      <div class="slide" id="slide-5">
+        <span class="step-badge" data-t="s6_badge">ШАГ 6 ИЗ 7 • НАСТРОЙКИ И PDF</span>
+        <h2 class="slide-title" data-t="s6_title">⚙️ Настройки, Будильники и Зум PDF</h2>
+        <p class="slide-desc" data-t="s6_desc">Настройте расписание, будильники и скорость голоса под себя:</p>
+        <div class="phone-mockup">
+          <div class="mock-btn secondary" data-t="s6_btn"><span>⚙️ Настройки уведомлений и голоса</span><span>5️⃣</span></div>
+          <div class="mock-bubble" data-t="s6_mock1">
+            • <b>📅 Расписание:</b> ежедневно в 19:00 на завтра, раз в неделю (Вс 19:00 на Пн–Вс) или Выкл.<br>
+            • <b>⏰ Будильник за 30 мин:</b> вкл/выкл для своих стандартных туров. <b>На подмены и экстра-туры срабатывает ВСЕГДА!</b><br>
+            • <b>📋 PDF в будильнике:</b> открывается внутри Telegram без Google-аккаунта — раздвигайте страницу двумя пальцами (или двойной тап) для чёткого <b>QR-кода</b>!
+          </div>
+        </div>
+        <div class="tip-box" data-t="s6_tip">💡 Здесь же задаётся темп озвучки голосовых сообщений: <b>1.0x / 1.25x / 1.5x</b>.</div>
+      </div>
+
+      <!-- СЛАЙД 7: МУЛЬТИЯЗЫЧНЫЙ ЧАТ И AI-ГОЛОС -->
+      <div class="slide" id="slide-6">
+        <span class="step-badge" data-t="s7_badge">ШАГ 7 ИЗ 7 • AI-ПЕРЕВОД И ГОЛОС</span>
+        <h2 class="slide-title" data-t="s7_title">🌐 Умный перевод и 🎧 Озвучка в чате</h2>
+        <p class="slide-desc" data-t="s7_desc">Общайтесь на родном языке — <b>PIPS Logi-BOT</b> переведёт и прочитает вслух!</p>
+        <div class="phone-mockup">
+          <div class="mock-bubble" data-t="s7_mock1">
+            <b>В ветке 💬 General chat:</b><br>
+            Под каждым голосовым, кружком, аудиофайлом и текстом (от 20 симв.) бот добавляет тихие кнопки:
+          </div>
+          <div class="mock-inline-row">
+            <div class="mock-inline-pill">📝 Text / 🌐 DE•RU•EN</div>
+            <div class="mock-inline-pill">🎧 Audio</div>
+          </div>
+          <div class="mock-bubble" data-t="s7_mock2">
+            <b>В ветке 📋 System Info:</b><br>
+            Под каждой карточкой есть кнопка <b>🌐 RU / EN / DE</b> — нажмите, и перевод придёт вам в личку!
+          </div>
+        </div>
+        <div class="tip-box" data-t="s7_tip">🎙️ Бот понимает любые языки (DE, RU, UK, TR, FA, PL, RO, BG, EN), очищает речь от слов-паразитов и присылает чистый перевод или озвучку строго вам в личку!</div>
       </div>
     </div>
 
@@ -214,74 +265,146 @@
 
   <script>
     let curSlide = 0;
-    const totalSlides = 5;
+    const totalSlides = 7;
     let lang = 'ru';
 
     const dict = {
       ru: {
-        s1_badge: "ШАГ 1 ИЗ 5 • АВТОРИЗАЦИЯ", s1_title: "Первый вход в Бот и Группу",
-        s1_desc: "Откройте наш бот в Telegram (на аватарке Золотой Робот «PIPS • BOT») и нажмите /start.",
-        s1_mock1: "👋 Добро пожаловать в PIPS • BOT!<br>🆔 Ваш ID: <b>277738259</b><br>Нажмите кнопку ниже для входа:",
-        s1_tip: "💡 Если ваш номер в Telegram отличается от рабочего — просто перешлите сообщение со своим ID диспетчеру.",
-        s2_badge: "ШАГ 2 ИЗ 5 • ЗАПУСК И ПОИСК", s2_title: "Кнопка входа PIPS TMS и Быстрый поиск 🔍",
-        s2_desc: "После регистрации пароли не нужны. Внутри бота всегда доступна кнопка входа в ваш личный кабинет:",
-        s2_tip: "🔍 Кнопка «Лупа» вверху кабинета позволяет за 1 секунду найти PDF-карту тура, ПИН-код топливной карты (даже по последним цифрам карты) или узнать, у кого из водителей находится нужный сканер!",
-        s3_badge: "ШАГ 3 ИЗ 5 • КАЖДАЯ СМЕНА", s3_title: "🔑 Принять авто или сканер (за 15 сек)",
-        s3_desc: "Перед выездом нажмите первую зеленую кнопку «Принять авто / сканер»:",
-        s3_mock1: "• <b>Автомобиль:</b> выбирается сам (или выберите «📵 Только сканер»)<br>• <b>Сканер и Пробег:</b> уже подставлены — просто обновите пробег!<br>• <b>Время:</b> укажите время приемки (не старше 3 часов).",
-        s3_tip: "💡 За 30 минут до начала вашего тура бот пришлет напоминание с кнопкой <b>«📋 PDF»</b> рядом с номером маршрута!",
-        s4_badge: "ШАГ 4 ИЗ 5 • РАЗ В МЕСЯЦ", s4_title: "📋 Ежемесячный отчет по авто",
-        s4_desc: "Все поля автоматически заполняются данными прошлого осмотра:",
-        s4_mock1: "1. Обновите <b>Пробег</b> и проверьте остаток <b>Шин (%)</b>.<br>2. Проверьте <b>Масло, Огнетушитель, Аптечку, Жилет и Обувь</b>.<br>3. Укажите <b>Дату мойки</b> и <b>TÜV</b>.<br>4. Опишите замечания в поле <b>Заметки</b>.",
-        s4_tip: "💡 Если есть неисправность — система сама выделит отчет сигналом внимания для диспетчера.",
-        s5_badge: "ШАГ 5 ИЗ 5 • ГРАФИК, ОТГУЛЫ И ПОДМЕНЫ", s5_title: "🌴 Отпуск, 🏖️ Отгул и 🤝 Подмена",
-        s5_desc: "Подавайте заявки и берите дополнительные туры прямо со смартфона:",
-        s5_mock1: "• <b>🏖️ Отгул (до 2 дней подряд):</b> укажите даты — система покажет в группе ваши туры по этим дням.<br>• <b>🤝 Подмена (на часть дня):</b> выберите дату и точный отрезок времени (<code>08:00 – 13:00</code>), когда вас нужно подменить!<br>• <b>🌴 Отпуск / 💊 Больничный:</b> укажите даты С и По.<br><br>• <b>В 19:00 ежедневно:</b> бот присылает ваше расписание на завтра.<br>• <b>Ветка 📋 System Info:</b> нажимайте <b>«🙋‍♂️ Готов подменить / Я готов поехать!»</b>, чтобы взять тур!",
-        s5_tip: "🔔 Как только диспетчер одобрит вашу заявку или назначит вам свободный тур — бот мгновенно пришлет вам уведомление!",
+        s1_badge: "ШАГ 1 ИЗ 7 • АВТОРИЗАЦИЯ И ЯЗЫК", s1_title: "Первый вход в PIPS Logi-BOT и выбор языка",
+        s1_desc: "Откройте бот <b>PIPS Logi-BOT</b> в Telegram и нажмите /start.",
+        s1_mock1: "👋 Добро пожаловать!<br>🆔 Ваш ID: <b>277738259</b><br>Нажмите кнопку ниже для входа:",
+        s1_btn1: "<span>📱 Отправить контакт / Share Contact</span><span>👆</span>",
+        s1_btn2: "<span>👥 Вступить в группу PIPS Logistics</span><span>👉</span>",
+        s1_tip: "💡 Выбранный язык автоматически сохраняется для всех уведомлений и расписания. Если номер в Telegram отличается от рабочего — перешлите свой ID диспетчеру.",
+
+        s2_badge: "ШАГ 2 ИЗ 7 • КАБИНЕТ И ПОИСК", s2_title: "Запуск PIPS TMS и Быстрый поиск 🔍",
+        s2_desc: "Входите в кабинет в 1 тап без пароля через закреплённую синюю кнопку внизу чата:",
+        s2_mock1: "• <b>🔍 Лупа:</b> ищет PDF маршрута, ПИН топливной карты (даже по последним цифрам) и у кого находится сканер!<br>• <b>RU/DE/EN</b>, <b>🌙/☀️</b>, <b>🔊/🔇</b> — язык, тема (День/Ночь) и звуки интерфейса.",
+        s2_tip: "💡 Смена языка в шапке WebApp сразу обновляет и язык ваших сообщений в Telegram-боте!",
+
+        s3_badge: "ШАГ 3 ИЗ 7 • ПЕРЕД СМЕНОЙ", s3_title: "🔑 Принять авто / сканер (за 15 сек)",
+        s3_desc: "Перед началом работы нажмите первую зелёную кнопку:",
+        s3_btn: "<span>🔑 Принять авто / сканер</span><span>1️⃣</span>",
+        s3_mock1: "• <b>Автомобиль:</b> выбирается сам (или выберите <b>«📵 Только сканер»</b>, если принимаете только сканер).<br>• <b>Сканер и Пробег:</b> уже подставлены с прошлого раза — проверьте и введите актуальный пробег!<br>• <b>Время:</b> укажите время приёмки (не старше 3 часов).",
+        s3_tip: "💡 После проверки данных нажмите «Отправить» — экран «✅ Успешно!» подтвердит сохранение в базе.",
+
+        s4_badge: "ШАГ 4 ИЗ 7 • РАЗ В МЕСЯЦ", s4_title: "📋 Ежемесячный отчёт по авто",
+        s4_desc: "Все поля уже заполнены данными вашего прошлого осмотра:",
+        s4_btn: "<span>📋 Ежемесячный отчет</span><span>2️⃣</span>",
+        s4_mock1: "1. Обновите <b>Пробег (KM-Stand)</b> и остаток <b>Шин (%)</b>.<br>2. Проверьте <b>Масло, Огнетушитель, Аптечку, Жилет и Обувь</b>.<br>3. Укажите свежую <b>Дату мойки</b> и <b>TÜV</b>.<br>4. Опишите любые замечания в поле <b>Заметки</b>.",
+        s4_tip: "💡 При низком масле, износе шин или приближении ТО диспетчер сразу получит сигнал внимания.",
+
+        s5_badge: "ШАГ 5 ИЗ 7 • ОТГУЛЫ И ПОДМЕНЫ", s5_title: "🌴 Заявки и 🤝 Подмены / Экстра-туры",
+        s5_desc: "Оформляйте отгулы или берите свободные туры прямо в приложении и в группе:",
+        s5_btn1: "<span>🌴 Отпуск / Отгул / Подмена</span><span>3️⃣</span>",
+        s5_btn2: "<span>🤝 Подмены и Экстра-туры (N)</span><span>4️⃣</span>",
+        s5_mock1: "• <b>🏖️ Отгул:</b> до 2 дней подряд — система сама приложит ваши туры.<br>• <b>🤝 Подмена:</b> одна дата и точные часы (напр. <code>08:00 – 13:00</code>).<br>• <b>Закреп в 📋 System Info:</b> всегда виден актуальный список открытых подмен и свободных экстра-туров!",
+        s5_tip: "🛡️ При отклике бот всегда спросит <b>«Вы уверены?»</b> (Да / Отмена), чтобы исключить случайные нажатия. После одобрения диспетчером придёт уведомление в личку!",
+
+        s6_badge: "ШАГ 6 ИЗ 7 • НАСТРОЙКИ И PDF", s6_title: "⚙️ Настройки, Будильники и Зум PDF",
+        s6_desc: "Настройте расписание, будильники и скорость голоса под себя:",
+        s6_btn: "<span>⚙️ Настройки уведомлений и голоса</span><span>5️⃣</span>",
+        s6_mock1: "• <b>📅 Расписание:</b> ежедневно в 19:00 на завтра, раз в неделю (Вс 19:00 на Пн–Вс) или Выкл.<br>• <b>⏰ Будильник за 30 мин:</b> вкл/выкл для своих стандартных туров. <b>На подмены и экстра-туры срабатывает ВСЕГДА!</b><br>• <b>📋 PDF в будильнике:</b> открывается внутри Telegram без Google-аккаунта — раздвигайте страницу двумя пальцами (или двойной тап) для чёткого <b>QR-кода</b>!",
+        s6_tip: "💡 Здесь же задаётся темп озвучки голосовых сообщений: <b>1.0x / 1.25x / 1.5x</b>.",
+
+        s7_badge: "ШАГ 7 ИЗ 7 • AI-ПЕРЕВОД И ГОЛОС", s7_title: "🌐 Умный перевод и 🎧 Озвучка в чате",
+        s7_desc: "Общайтесь на родном языке — <b>PIPS Logi-BOT</b> переведёт и прочитает вслух!",
+        s7_mock1: "<b>В ветке 💬 General chat:</b><br>Под каждым голосовым, кружком, аудиофайлом и текстом (от 20 симв.) бот добавляет тихие кнопки:",
+        s7_mock2: "<b>В ветке 📋 System Info:</b><br>Под каждой карточкой есть кнопка <b>🌐 RU / EN / DE</b> — нажмите, и перевод придёт вам в личку!",
+        s7_tip: "🎙️ Бот понимает любые языки (DE, RU, UK, TR, FA, PL, RO, BG, EN), очищает речь от слов-паразитов и присылает чистый перевод или озвучку строго вам в личку!",
+
         btn_prev: "◀ Назад", btn_next: "Далее ▶"
       },
       de: {
-        s1_badge: "SCHRITT 1 VON 5 • ANMELDUNG", s1_title: "Erster Start in Bot & Gruppe",
-        s1_desc: "Öffnen Sie unseren Telegram-Bot (Goldener Roboter „PIPS • BOT“) und tippen Sie auf /start.",
-        s1_mock1: "👋 Willkommen bei PIPS • BOT!<br>🆔 Ihre ID: <b>277738259</b><br>Tippen Sie unten auf Kontakt senden:",
-        s1_tip: "💡 Falls Ihre Nummer abweicht, leiten Sie einfach die Nachricht mit Ihrer ID an den Disponenten weiter.",
-        s2_badge: "ШАГ 2 VON 5 • START & SUCHE", s2_title: "PIPS TMS & Schnelle Suche 🔍",
-        s2_desc: "Nach der Registrierung brauchen Sie kein Passwort. Nutzen Sie die feste Schaltfläche unten im Bot:",
-        s2_tip: "🔍 Über die Lupe oben finden Sie sofort jeden PDF-Tourenplan, Tankkarten-PINs (auch über die letzten Ziffern der Karte) oder bei welchem Fahrer sich ein Scanner befindet!",
-        s3_badge: "SCHRITT 3 VON 5 • JEDE SCHICHT", s3_title: "🔑 Auto / Scanner übernehmen (15 Sek.)",
-        s3_desc: "Tippen Sie vor Fahrtbeginn auf die grüne Taste „Auto / Scanner übernehmen“:",
-        s3_mock1: "• <b>Fahrzeug:</b> automatisch vorausgewählt (oder „📵 Nur Scanner“ wählen)<br>• <b>Scanner & KM-Stand:</b> bereits ausgefüllt — nur aktuellen KM-Stand eingeben!<br>• <b>Zeit:</b> Übernahmezeit prüfen (max. 3 Std. zurück).",
-        s3_tip: "💡 30 Minuten vor Tourbeginn sendet der Bot eine Erinnerung inkl. Taste <b>„📋 PDF“</b> neben der Tournummer!",
-        s4_badge: "SCHRITT 4 VON 5 • MONATLICH", s4_title: "📋 Monatliche Fahrzeug-Inspektion",
-        s4_desc: "Alle Felder sind bereits mit den letzten Daten vorausgefüllt:",
-        s4_mock1: "1. <b>KM-Stand</b> und <b>Reifen (%)</b> prüfen.<br>2. <b>Ölstand, Feuerlöscher, Verbandskasten, Weste & Schuhe</b> bestätigen.<br>3. <b>Waschdatum</b> und <b>TÜV</b> angeben.<br>4. Mängel im Feld <b>Anmerkung</b> notieren.",
-        s4_tip: "💡 Bei Mängeln markiert das System den Bericht automatisch für den Disponenten.",
-        s5_badge: "SCHRITT 5 VON 5 • PLAN, FREI & TAUSCH", s5_title: "🌴 Urlaub, 🏖️ Frei & 🤝 Tausch",
-        s5_desc: "Anträge stellen und Zusatz-Touren direkt per Smartphone übernehmen:",
-        s5_mock1: "• <b>🏖️ Freier Tag (max. 2 Tage in Folge):</b> Zeitraum wählen — Ihre Touren an diesen Tagen werden automatisch angezeigt.<br>• <b>🤝 Tausch (für Stunden / Teilzeit):</b> Datum und genaue Uhrzeit (z. B. <code>08:00 – 13:00</code>) angeben!<br>• <b>🌴 Urlaub / 💊 Krankheit:</b> Von- und Bis-Datum wählen.<br><br>• <b>Täglich um 19:00:</b> Der Bot sendet Ihren Tourenplan für morgen.<br>• <b>Kanal 📋 System Info:</b> Tippen Sie auf <b>„🙋‍♂️ Bereit!“</b>, um freie Touren oder Vertretungen zu übernehmen!",
-        s5_tip: "🔔 Sobald der Disponent Ihren Antrag bestätigt oder Ihnen eine Tour zuweist, erhalten Sie sofort eine Nachricht!",
+        s1_badge: "SCHRITT 1 VON 7 • ANMELDUNG & SPRACHE", s1_title: "Erster Start in PIPS Logi-BOT & Sprachwahl",
+        s1_desc: "Öffnen Sie den Bot <b>PIPS Logi-BOT</b> in Telegram und tippen Sie auf /start.",
+        s1_mock1: "👋 Willkommen!<br>🆔 Ihre ID: <b>277738259</b><br>Tippen Sie unten auf Kontakt senden:",
+        s1_btn1: "<span>📱 Отправить контакт / Share Contact</span><span>👆</span>",
+        s1_btn2: "<span>👥 PIPS-Gruppe beitreten</span><span>👉</span>",
+        s1_tip: "💡 Ihre gewählte Sprache wird automatisch für den Tourenplan und alle Alarme gespeichert. Weicht Ihre Nummer ab, senden Sie Ihre ID an den Disponenten.",
+
+        s2_badge: "SCHRITT 2 VON 7 • PORTAL & SUCHE", s2_title: "PIPS TMS öffnen & Schnelle Suche 🔍",
+        s2_desc: "Starten Sie Ihr Fahrerportal ohne Passwort über die blaue Taste unten im Chat:",
+        s2_mock1: "• <b>🔍 Lupe:</b> findet jedes Tour-PDF, Tankkarten-PINs (auch nach den letzten Ziffern) und den aktuellen Scanner-Besitzer!<br>• <b>RU/DE/EN</b>, <b>🌙/☀️</b>, <b>🔊/🔇</b> — Sprache, Tag/Nacht-Design & Töne.",
+        s2_tip: "💡 Ein Sprachwechsel oben im WebApp aktualisiert sofort auch Ihre Bot-Sprache in Telegram!",
+
+        s3_badge: "SCHRITT 3 VON 7 • SCHICHTBEGINN", s3_title: "🔑 Auto / Scanner übernehmen (15 Sek.)",
+        s3_desc: "Tippen Sie vor Fahrtbeginn auf die erste grüne Taste:",
+        s3_btn: "<span>🔑 Auto / Scanner übernehmen</span><span>1️⃣</span>",
+        s3_mock1: "• <b>Fahrzeug:</b> vorausgewählt (oder <b>„📵 Nur Scanner“</b> wählen).<br>• <b>Scanner & KM-Stand:</b> bereits ausgefüllt — nur aktuellen KM-Stand eingeben!<br>• <b>Zeit:</b> Übernahmezeit prüfen (max. 3 Std. zurück).",
+        s3_tip: "💡 Nach dem Prüfen auf «Senden» tippen — das Fenster «✅ Erfolgreich!» bestätigt die Speicherung.",
+
+        s4_badge: "SCHRITT 4 VON 7 • MONATLICH", s4_title: "📋 Monatliche Fahrzeug-Inspektion",
+        s4_desc: "Alle Felder sind bereits mit Ihren letzten Prüfdaten vorausgefüllt:",
+        s4_btn: "<span>📋 Inspektion</span><span>2️⃣</span>",
+        s4_mock1: "1. <b>KM-Stand</b> und <b>Reifen (%)</b> aktualisieren.<br>2. <b>Ölstand, Feuerlöscher, Verbandskasten, Weste & Schuhe</b> prüfen.<br>3. Aktuelles <b>Waschdatum</b> und <b>TÜV</b> angeben.<br>4. Mängel unter <b>Anmerkung</b> notieren.",
+        s4_tip: "💡 Bei Mängeln oder fälligem Service erhält der Disponent automatisch eine Warnung.",
+
+        s5_badge: "SCHRITT 5 VON 7 • ANTRÄGE & TAUSCH", s5_title: "🌴 Anträge & 🤝 Vertretung / Extra-Touren",
+        s5_desc: "Stellen Sie Anträge oder übernehmen Sie freie Touren direkt in der App oder Gruppe:",
+        s5_btn1: "<span>🌴 Urlaub / Freier Tag / Tausch</span><span>3️⃣</span>",
+        s5_btn2: "<span>🤝 Vertretung & Extra-Touren (N)</span><span>4️⃣</span>",
+        s5_mock1: "• <b>🏖️ Freier Tag:</b> max. 2 Tage in Folge — Ihre Touren werden automatisch aufgelistet.<br>• <b>🤝 Tausch:</b> 1 Datum + genaues Zeitfenster (z.B. <code>08:00 – 13:00</code>).<br>• <b>Angepinnt in 📋 System Info:</b> stets aktuelle Liste offener Vertretungen & Extra-Touren!",
+        s5_tip: "🛡️ Bei jeder Meldung fragt der Bot <b>„Sind Sie sicher?“</b> (Ja / Abbrechen), um Fehlklicks zu vermeiden. Bei Genehmigung kommt sofort eine Nachricht!",
+
+        s6_badge: "SCHRITT 6 VON 7 • EINSTELLUNGEN & PDF", s6_title: "⚙️ Einstellungen, Wecker & PDF-Zoom",
+        s6_desc: "Passen Sie Plan-Versand, Wecker und Sprechgeschwindigkeit selbst an:",
+        s6_btn: "<span>⚙️ Benachrichtigungen & Stimme</span><span>5️⃣</span>",
+        s6_mock1: "• <b>📅 Tourenplan:</b> täglich 19:00 für morgen, wöchentlich (So 19:00 für Mo–So) oder Aus.<br>• <b>⏰ 30-Min-Wecker:</b> an/aus für eigene Standard-Touren. <b>Für Vertretungen & Extra-Touren IMMER aktiv!</b><br>• <b>📋 PDF im Wecker:</b> öffnet direkt in Telegram ohne Google-Login — mit zwei Fingern zoomen (oder Doppeltipp) für scharfe <b>QR-Codes</b>!",
+        s6_tip: "💡 Hier wählen Sie auch das Vorlese-Tempo für Sprachnachrichten: <b>1.0x / 1.25x / 1.5x</b>.",
+
+        s7_badge: "SCHRITT 7 VON 7 • KI-ÜBERSETZER & AUDIO", s7_title: "🌐 KI-Übersetzung & 🎧 Audio im Chat",
+        s7_desc: "Schreiben oder sprechen Sie in Ihrer Sprache — <b>PIPS Logi-BOT</b> übersetzt und liest vor!",
+        s7_mock1: "<b>Im 💬 General chat:</b><br>Unter Sprachnachrichten, Videonachrichten, Audiodateien & Texten (ab 20 Zeichen) erscheinen stille Tasten:",
+        s7_mock2: "<b>In 📋 System Info:</b><br>Unter jeder Karte gibt es <b>🌐 RU / EN / DE</b> — ein Tipp sendet die Übersetzung privat an Sie!",
+        s7_tip: "🎙️ Der Bot versteht jede Sprache (DE, RU, UK, TR, FA, PL, RO, BG, EN), entfernt Füllwörter und sendet Text oder Audio direkt in Ihren Privatchat!",
+
         btn_prev: "◀ Zurück", btn_next: "Weiter ▶"
       },
       en: {
-        s1_badge: "STEP 1 OF 5 • AUTHORIZATION", s1_title: "First Login to Bot & Group",
-        s1_desc: "Open our Telegram Bot (Golden Robot icon 'PIPS • BOT') and tap /start.",
-        s1_mock1: "👋 Welcome to PIPS • BOT!<br>🆔 Your ID: <b>277738259</b><br>Tap Share Contact below to log in:",
-        s1_tip: "💡 If your Telegram phone number differs from your work number, simply forward your ID message to the dispatcher.",
-        s2_badge: "STEP 2 OF 5 • LAUNCH & SEARCH", s2_title: "PIPS TMS Button & Quick Search 🔍",
-        s2_desc: "No passwords needed! Use the pinned button at the bottom of the bot chat at any time:",
-        s2_tip: "🔍 Use the Search icon (🔍) at the top to find any route PDF, fuel card PIN (even by the last digits of the card), or check which driver currently holds a scanner!",
-        s3_badge: "STEP 3 OF 5 • EVERY SHIFT", s3_title: "🔑 Accept Car or Scanner (in 15 sec)",
-        s3_desc: "Before departure, tap the green 'Accept Car / Scanner' button:",
-        s3_mock1: "• <b>Car:</b> auto-selected (or choose '📵 Scanner Only')<br>• <b>Scanner & ODO:</b> pre-filled — just update current mileage!<br>• <b>Time:</b> confirm acceptance time (up to 3h ago).",
-        s3_tip: "💡 30 minutes before your tour starts, the bot sends a wake-up alarm with a <b>'📋 PDF'</b> link next to the tour number!",
-        s4_badge: "STEP 4 OF 5 • ONCE A MONTH", s4_title: "📋 Monthly Vehicle Report",
+        s1_badge: "STEP 1 OF 7 • LOGIN & LANGUAGE", s1_title: "First Login to PIPS Logi-BOT & Language",
+        s1_desc: "Open <b>PIPS Logi-BOT</b> in Telegram and tap /start.",
+        s1_mock1: "👋 Welcome!<br>🆔 Your ID: <b>277738259</b><br>Tap Share Contact below to log in:",
+        s1_btn1: "<span>📱 Отправить контакт / Share Contact</span><span>👆</span>",
+        s1_btn2: "<span>👥 Join PIPS Logistics Group</span><span>👉</span>",
+        s1_tip: "💡 Your chosen language is automatically saved for schedules and alerts. If your Telegram phone differs from work, forward your ID to the dispatcher.",
+
+        s2_badge: "STEP 2 OF 7 • PORTAL & SEARCH", s2_title: "Launch PIPS TMS & Quick Search 🔍",
+        s2_desc: "Open your driver portal in 1 tap with no password via the blue button at the bottom:",
+        s2_mock1: "• <b>🔍 Search:</b> finds any route PDF, fuel card PIN (even by last digits), and which driver holds a scanner!<br>• <b>RU/DE/EN</b>, <b>🌙/☀️</b>, <b>🔊/🔇</b> — language, Day/Night theme & UI sounds.",
+        s2_tip: "💡 Switching the language in the WebApp header immediately updates your Telegram bot language too!",
+
+        s3_badge: "STEP 3 OF 7 • BEFORE SHIFT", s3_title: "🔑 Accept Car / Scanner (15 sec)",
+        s3_desc: "Before departure, tap the first green button:",
+        s3_btn: "<span>🔑 Accept Car / Scanner</span><span>1️⃣</span>",
+        s3_mock1: "• <b>Car:</b> auto-selected (or pick <b>'📵 Scanner Only'</b> if taking a scanner only).<br>• <b>Scanner & ODO:</b> pre-filled from last time — just enter current mileage!<br>• <b>Time:</b> confirm acceptance time (max 3h ago).",
+        s3_tip: "💡 After reviewing, tap «Send» — the «✅ Success!» alert confirms it's saved.",
+
+        s4_badge: "STEP 4 OF 7 • ONCE A MONTH", s4_title: "📋 Monthly Vehicle Inspection",
         s4_desc: "All fields are pre-filled from your previous inspection:",
-        s4_mock1: "1. Update <b>Mileage (ODO)</b> and <b>Tires (%)</b>.<br>2. Check <b>Oil, Extinguisher, First Aid, Vest & Shoes</b>.<br>3. Enter <b>Wash Date</b> and <b>TÜV</b>.<br>4. Add any issues in <b>Notes</b>.",
-        s4_tip: "💡 Any critical issue is automatically highlighted for the dispatcher.",
-        s5_badge: "STEP 5 OF 5 • SCHEDULE, DAY OFF & SWAPS", s5_title: "🌴 Vacation, 🏖️ Day Off & 🤝 Swap",
-        s5_desc: "Submit requests and pick up extra tours right from your phone:",
-        s5_mock1: "• <b>🏖️ Day Off (up to 2 consecutive days):</b> pick dates — your tours for those days are listed automatically.<br>• <b>🤝 Swap (for specific hours):</b> pick the date and exact time window (e.g., <code>08:00 – 13:00</code>) when you need coverage!<br>• <b>🌴 Vacation / 💊 Sick Leave:</b> select start and end dates.<br><br>• <b>Daily at 19:00:</b> receive tomorrow's schedule in the bot.<br>• <b>📋 System Info Topic:</b> tap <b>'🙋‍♂️ I can take it!'</b> to volunteer for available tours or swaps!",
-        s5_tip: "🔔 As soon as the dispatcher approves your request or assigns you a tour, you'll get an instant notification!",
+        s4_btn: "<span>📋 Monthly Report</span><span>2️⃣</span>",
+        s4_mock1: "1. Update <b>Mileage (ODO)</b> and <b>Tires (%)</b>.<br>2. Check <b>Oil, Extinguisher, First Aid, Vest & Shoes</b>.<br>3. Enter fresh <b>Wash Date</b> and <b>TÜV</b>.<br>4. Note any defects in <b>Notes</b>.",
+        s4_tip: "💡 Any low oil, worn tires, or upcoming service automatically alerts the dispatcher.",
+
+        s5_badge: "STEP 5 OF 7 • REQUESTS & SWAPS", s5_title: "🌴 Requests & 🤝 Swaps / Extra Tours",
+        s5_desc: "Submit leave requests or pick up open tours right in the app or group:",
+        s5_btn1: "<span>🌴 Vacation / Day Off / Swap</span><span>3️⃣</span>",
+        s5_btn2: "<span>🤝 Swaps & Extra Tours (N)</span><span>4️⃣</span>",
+        s5_mock1: "• <b>🏖️ Day Off:</b> up to 2 consecutive days — your tours are listed automatically.<br>• <b>🤝 Swap:</b> single date + exact hours (e.g., <code>08:00 – 13:00</code>).<br>• <b>Pinned in 📋 System Info:</b> live list of open swaps & extra tours!",
+        s5_tip: "🛡️ Whenever you volunteer, the bot asks <b>'Are you sure?'</b> (Yes / Cancel) to prevent accidental taps. You'll get a DM once approved!",
+
+        s6_badge: "STEP 6 OF 7 • SETTINGS & PDF ZOOM", s6_title: "⚙️ Settings, Alarms & PDF Pinch-Zoom",
+        s6_desc: "Customize schedule delivery, alarms, and voice speed:",
+        s6_btn: "<span>⚙️ Notification & Voice Settings</span><span>5️⃣</span>",
+        s6_mock1: "• <b>📅 Schedule:</b> daily at 19:00 for tomorrow, weekly (Sun 19:00 for Mo–Su), or Off.<br>• <b>⏰ 30-min Alarm:</b> on/off for your standard tours. <b>ALWAYS active for swaps & extra tours!</b><br>• <b>📋 PDF in Alarm:</b> opens inside Telegram with no Google login — pinch-to-zoom (or double-tap) for crisp <b>QR codes</b>!",
+        s6_tip: "💡 Here you can also set AI voice playback speed: <b>1.0x / 1.25x / 1.5x</b>.",
+
+        s7_badge: "STEP 7 OF 7 • AI CHAT TRANSLATOR & TTS", s7_title: "🌐 Smart Chat Translation & 🎧 Audio",
+        s7_desc: "Speak or write in your own language — <b>PIPS Logi-BOT</b> translates & reads aloud!",
+        s7_mock1: "<b>In 💬 General chat:</b><br>Under every voice note, video note, audio file, or text (20+ chars), silent buttons appear:",
+        s7_mock2: "<b>In 📋 System Info:</b><br>Tap <b>🌐 RU / EN / DE</b> under any card to receive an instant private translation!",
+        s7_tip: "🎙️ Understands any language (DE, RU, UK, TR, FA, PL, RO, BG, EN), cleans filler words, and sends clean text or audio privately in your language!",
+
         btn_prev: "◀ Back", btn_next: "Next ▶"
       }
     };
@@ -304,7 +427,7 @@
       document.getElementById('btnPrev').style.opacity = curSlide === 0 ? '0.4' : '1';
       const nextBtn = document.getElementById('btnNext');
       if (curSlide === totalSlides - 1) {
-        nextBtn.innerHTML = lang === 'de' ? '🤖 PIPS • BOT öffnen' : (lang === 'en' ? '🤖 Open PIPS • BOT' : '🤖 Открыть PIPS • BOT');
+        nextBtn.innerHTML = lang === 'de' ? '🤖 PIPS Logi-BOT öffnen' : (lang === 'en' ? '🤖 Open PIPS Logi-BOT' : '🤖 Открыть PIPS Logi-BOT');
         nextBtn.style.background = '#22c55e';
         nextBtn.style.color = '#ffffff';
       } else {
