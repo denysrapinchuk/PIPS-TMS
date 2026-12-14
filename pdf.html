@@ -290,7 +290,7 @@
             const rect = area.getBoundingClientRect();
             const tapX = e.touches[0].clientX - rect.left;
             const tapY = e.touches[0].clientY - rect.top;
-            const targetZoom = zoomFactor > 1.25 ? 1.0 : 1.8;
+            const targetZoom = zoomFactor > 1.25 ? 1.0 : 3.0;
             const ratio = targetZoom / zoomFactor;
             pendingScrollRestore = {
               left: (area.scrollLeft + tapX) * ratio - tapX,
