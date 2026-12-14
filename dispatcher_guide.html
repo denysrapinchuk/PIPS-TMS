@@ -35,47 +35,68 @@
       font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       line-height: 1.5;
     }
-    .top-bar {
+    .sticky-header-wrap {
       position: sticky; top: 0; z-index: 100;
       background: var(--bg-olive); color: var(--text-cream);
       border-bottom: 2px solid var(--gold);
-      padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
-    .brand small { display: block; color: var(--gold-light); font-size: 10px; letter-spacing: 1.8px; font-weight: 700; }
-    .top-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .top-bar {
+      padding: 8px 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      border-bottom: 1px solid rgba(245, 245, 244, 0.14);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 15px; }
+    .brand small { display: block; color: var(--gold-light); font-size: 9.5px; letter-spacing: 1.6px; font-weight: 700; }
+    .top-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .tool-btn {
       background: rgba(245, 245, 244, 0.12); color: var(--text-cream);
       border: 1px solid rgba(245, 245, 244, 0.22); border-radius: 7px;
-      height: 32px; padding: 0 10px; font-weight: 700; font-size: 12.5px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 30px; padding: 0 9px; font-weight: 700; font-size: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
     .tool-btn.active { background: var(--gold); color: #161f2c; border-color: var(--gold-light); }
 
-    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
-    .search-panel {
-      background: var(--bg-card); border: 1px solid var(--border-soft);
-      border-radius: 10px; padding: 12px; margin-bottom: 14px;
-      display: flex; flex-direction: column; gap: 10px;
+    /* ЗАКРЕПЛЁННАЯ СТРОКА ПОИСКА И БЫСТРОГО ПЕРЕХОДА */
+    .sticky-nav-row {
+      padding: 7px 14px;
+      background: rgba(0, 0, 0, 0.2);
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
     }
-    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-wrap { position: relative; display: flex; align-items: center; flex: 1 1 200px; min-width: 150px; }
     .search-input {
-      width: 100%; padding: 10px 34px 10px 12px; font-size: 14px; font-family: inherit;
-      border-radius: 8px; border: 1px solid var(--border-soft);
-      background: var(--bg-page); color: var(--text-main); outline: none;
+      width: 100%; height: 32px; padding: 0 30px 0 10px; font-size: 13px; font-family: inherit;
+      border-radius: 7px; border: 1px solid rgba(217, 119, 6, 0.5);
+      background: var(--bg-card); color: var(--text-main); outline: none;
     }
     .search-clear {
-      position: absolute; right: 8px; background: transparent; border: none;
-      color: var(--text-sub); font-size: 15px; font-weight: bold; cursor: pointer; display: none;
+      position: absolute; right: 7px; background: transparent; border: none;
+      color: var(--text-sub); font-size: 14px; font-weight: bold; cursor: pointer; display: none;
+    }
+    .chapter-select {
+      height: 32px; max-width: 230px; flex: 0 1 auto; padding: 0 8px;
+      border-radius: 7px; border: 1px solid rgba(217, 119, 6, 0.5);
+      background: var(--bg-card); color: var(--text-main);
+      font-size: 12.5px; font-weight: 700; font-family: inherit; outline: none; cursor: pointer;
+    }
+    .nav-up-btn {
+      height: 32px; padding: 0 10px; border-radius: 7px;
+      background: var(--gold); color: #161f2c; border: none;
+      font-weight: 900; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 14px; }
+    .toc-card {
+      background: var(--bg-card); border: 1px solid var(--border-soft);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;
     }
     .toc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .toc-chip {
       background: var(--bg-stone); color: var(--text-main);
       border: 1px solid var(--border-soft); border-radius: 16px;
       padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-      text-decoration: none; display: inline-flex; align-items: center;
+      display: inline-flex; align-items: center;
     }
     .toc-chip:hover { border-color: var(--gold); }
 
@@ -84,7 +105,6 @@
       border-left: 5px solid var(--gold); border-radius: 10px;
       padding: 16px; margin-bottom: 14px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-      scroll-margin-top: 72px;
     }
     .chapter-title {
       font-size: 17px; font-weight: 800; margin: 0 0 6px 0;
@@ -108,8 +128,12 @@
     }
     body.dark-theme .tip-box { background: rgba(20, 83, 45, 0.35); color: #fde68a; }
 
+    @media (max-width: 600px) {
+      .chapter-select { max-width: 145px; font-size: 12px; }
+      .brand small { display: none; }
+    }
     @media print {
-      .top-bar, .search-panel { display: none !important; }
+      .sticky-header-wrap, .toc-card { display: none !important; }
       body { background: #ffffff !important; color: #111111 !important; }
       .chapter-card { box-shadow: none !important; border: 1px solid #999 !important; page-break-inside: avoid; background: #fff !important; }
       .item-badge { background: #264027 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -117,25 +141,31 @@
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="brand">
-      🎧 <div id="brandTitle">PIPS LOGISTICS<small id="brandSub">DISPATCHER MANUAL</small></div>
+  <div class="sticky-header-wrap" id="stickyHeader">
+    <div class="top-bar">
+      <div class="brand">
+        🎧 <div id="brandTitle">PIPS LOGISTICS<small id="brandSub">DISPATCHER MANUAL</small></div>
+      </div>
+      <div class="top-tools">
+        <button class="tool-btn active" id="btn-ru" onclick="setLang('ru')">RU</button>
+        <button class="tool-btn" id="btn-de" onclick="setLang('de')">DE</button>
+        <button class="tool-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="tool-btn" id="btnTheme" onclick="toggleTheme()">🌙</button>
+        <button class="tool-btn" onclick="window.print()" id="btnPrint">🖨️ Печать</button>
+      </div>
     </div>
-    <div class="top-tools">
-      <button class="tool-btn active" id="btn-ru" onclick="setLang('ru')">RU</button>
-      <button class="tool-btn" id="btn-de" onclick="setLang('de')">DE</button>
-      <button class="tool-btn" id="btn-en" onclick="setLang('en')">EN</button>
-      <button class="tool-btn" id="btnTheme" onclick="toggleTheme()">🌙</button>
-      <button class="tool-btn" onclick="window.print()" id="btnPrint">🖨️ Печать</button>
+    <div class="sticky-nav-row">
+      <div class="search-wrap">
+        <input type="text" id="guideSearch" class="search-input" placeholder="🔍 Поиск..." oninput="onSearch()">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      </div>
+      <select id="chapterSelect" class="chapter-select" onchange="jumpToChapter(this.value)"></select>
+      <button class="nav-up-btn" id="btnTop" onclick="scrollToTop()" title="Наверх">↑</button>
     </div>
   </div>
 
   <div class="container">
-    <div class="search-panel">
-      <div class="search-wrap">
-        <input type="text" id="guideSearch" class="search-input" placeholder="🔍 Поиск по инструкции (кнопка, фильтр, функция)..." oninput="onSearch()">
-        <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
-      </div>
+    <div class="toc-card">
       <div class="toc-chips" id="tocChips"></div>
     </div>
     <div id="chaptersWrap"></div>
@@ -145,9 +175,9 @@
     let curLang = 'ru';
 
     const UI = {
-      ru: { title: "PIPS LOGISTICS", sub: "РУКОВОДСТВО ДИСПЕТЧЕРА", ph: "🔍 Поиск по инструкции (кнопка, фильтр, функция)...", print: "🖨️ Печать", empty: "Ничего не найдено по вашему запросу." },
-      de: { title: "PIPS LOGISTICS", sub: "DISPONENTEN-HANDBUCH", ph: "🔍 Handbuch durchsuchen (Taste, Filter, Funktion)...", print: "🖨️ Drucken", empty: "Keine passenden Einträge gefunden." },
-      en: { title: "PIPS LOGISTICS", sub: "DISPATCHER MANUAL", ph: "🔍 Search manual (button, filter, feature)...", print: "🖨️ Print", empty: "No matching topics found." }
+      ru: { title: "PIPS LOGISTICS", sub: "РУКОВОДСТВО ДИСПЕТЧЕРА", ph: "🔍 Поиск по инструкции...", print: "🖨️ Печать", tocOpt: "📑 Раздел...", top: "↑ Наверх", empty: "Ничего не найдено по вашему запросу." },
+      de: { title: "PIPS LOGISTICS", sub: "DISPONENTEN-HANDBUCH", ph: "🔍 Handbuch durchsuchen...", print: "🖨️ Drucken", tocOpt: "📑 Kapitel...", top: "↑ Oben", empty: "Keine passenden Einträge gefunden." },
+      en: { title: "PIPS LOGISTICS", sub: "DISPATCHER MANUAL", ph: "🔍 Search manual...", print: "🖨️ Print", tocOpt: "📑 Section...", top: "↑ Top", empty: "No matching topics found." }
     };
 
     const CHAPTERS = {
@@ -220,7 +250,7 @@
         },
         {
           id: "ch7", short: "7. 🤖 AI-Инструменты", title: "7. AI-Инструменты: «🧩 Анализ новых туров» и «🗺️ Оптимизация Live-туров»",
-          intro: "Интеллектуальные инструменты на базе Gemini для подбора идеальных смен с минимальным простоем и минимальным холодным пробегом.",
+          intro: "Интеллектуальные инструменты на базе Gemini для подбора идеальных смен с минимальным простоем и минимальным холостым пробегом.",
           items: [
             ["🧩 Анализ новых туров", "Загружайте один PDF или пачку сразу — включая многостраничные тендерные файлы (25+ туров за 1 раз). После нажатия «🤖 Подобрать комплекты» верхний блок автоматически сворачивается под «птичку», освобождая весь экран."],
             ["Фильтры анализатора", "• «База Live-туров»: только загруженные PDF или догрузка к существующим Day/Night/All Live; • «Макс. ожидание»: потолок паузы (до 30 / 30–60 / 60–90 / >90 мин) — ИИ всегда стремится к минимуму и сам закладывает 15–50 мин на дорогу; • «Целевая нагрузка»: чистая сумма оплачиваемых часов туров (до 5 ч / 5–8 ч / 8+ ч) без простоев, переезды между районами выводятся отдельно (напр., Туры: 6.00 h + 🚗 0.75 h)."],
@@ -253,7 +283,7 @@
           items: [
             ["Ветка 📋 System Info (общая)", "Сюда (на немецком + кнопка перевода «🌐 RU / EN / DE») приходят карточки приёмки авто/сканера, запросы на отпуск/отгул/подмену, аукционы свободных туров и поддерживается единое закреплённое сообщение со списком открытых подмен и экстра-туров. Отклики водителей защищены переспросом «Вы уверены?»."],
             ["Личка диспетчеров (без шума для всех)", "Только диспетчерам/админам приходят: ежемесячные техотчёты по авто, алерты перепробега / скоро ТО, отклики водителей на замену (с кнопкой «↩️ Сбросить отклик» без отмены заявки!), Пятничный контроль в 15:00 и отчёт автозаполнения в Пт 16:00, напоминания о зависшем Пуле (Пн 14:00, Пт 10:00) и импорт PDF (доступен только диспетчерам!)."],
-            ["Рассылки и будильники водителей", "В 19:00 бот шлёт расписание на завтра (или раз в Воскресенье на всю неделю — зависит от выбора водителя в «⚙️»). Если план на завтра пуст — рассылка ставится на паузу с алертом админам и кнопкой [Отправить сейчас]. Каждые 5 мин проверяется 30-минутный будильник (на подмены и extra-туры — принудительно всегда!) со ссылкой [📋 PDF] без логина Google и с зумом двумя пальцами."],
+            ["Рассылки и будильники водителей", "В 19:00 бот шлёт расписание на завтра (или раз в Воскресенье на всю неделю — зависит от выбора водителя в «⚙️»). Если план на завтра пуст — рассылка ставится на паузу с алертом админам и кнопкой [Отправить сейчас]. Каждые 5 мин проверяется 30-минутный будильник (на подмены и extra-туры — принудительно всегда!) со ссылкой [📋 PDF], которая открывается в 1 тап (зум двумя пальцами и 300% по двойному тапу для QR-кода)."],
             ["Ветка 💬 General chat (AI-перевод)", "Под любым голосовым, видеокружком, пересланным аудиофайлом и текстом от 20 символов бот тихо добавляет кнопки [📝 Text] и [🎧 Audio]. Понимает любые языки (DE, RU, UK, TR, FA, PL, RO, BG, EN), очищает речь от слов-паразитов и присылает чистый перевод или голосовую озвучку строго в личку нажавшему."]
           ]
         }
@@ -360,7 +390,7 @@
           items: [
             ["Kanal 📋 System Info", "Auf Deutsch (+ Taste «🌐 RU / EN / DE»): Fahrzeug-/Scanner-Übernahmen, Abwesenheitsanträge, freie Extra-Touren und ein stets aktualisierter angepinnter Überblick offener Vertretungen. Meldungen von Fahrern erfordern immer «Sind Sie sicher?»."],
             ["Privat an Disponenten", "Nur an Admins gehen: monatliche Fahrzeug-Inspektionen, Service-Alarme (bald/überfällig), Rückmeldungen auf Vertretungen (inkl. «↩️ Zurücksetzen» ohne Antrag zu schließen), Freitags-Check 15:00, Auto-Generierung Fr 16:00, Pool-Erinnerungen (Mo 14:00, Fr 10:00) sowie der PDF-Routenimport (nur für Disponenten!)."],
-            ["Pläne & Wecker für Fahrer", "Täglich 19:00 Tourenplan für morgen (oder sonntags kompakt für Mo–So je nach Fahrer-Einstellung). Ist der Plan leer, wird pausiert und Admins erhalten «Jetzt senden». Alle 5 Min. prüft der 30-Min-Wecker (für Vertretungen & Extra-Touren immer aktiv!) inkl. kompaktem [📋 PDF]-Link mit Pinch-Zoom ohne Google-Login."],
+            ["Pläne & Wecker für Fahrer", "Täglich 19:00 Tourenplan für morgen (oder sonntags kompakt für Mo–So je nach Fahrer-Einstellung). Ist der Plan leer, wird pausiert und Admins erhalten «Jetzt senden». Alle 5 Min. prüft der 30-Min-Wecker (für Vertretungen & Extra-Touren immer aktiv!) inkl. kompaktem [📋 PDF]-Link mit 1-Klick-Start (Pinch-Zoom & 300% per Doppeltipp für QR-Codes)."],
             ["Kanal 💬 General chat (KI)", "Unter Sprachnachrichten, Videonachrichten, Audiodateien und Texten ab 20 Zeichen erscheinen [📝 Text] und [🎧 Audio]. Versteht alle Sprachen, bereinigt Füllwörter und sendet Text oder Gemini-Audio direkt privat."]
           ]
         }
@@ -467,12 +497,33 @@
           items: [
             ["📋 System Info Topic", "Posted in German (+ «🌐 RU / EN / DE» button): vehicle/scanner acceptances, absence requests, open extra tours, and a live pinned summary of open swaps & tours. Driver clicks always require confirmation."],
             ["Admin Private Alerts", "Sent only to dispatchers: monthly vehicle reports, service alerts, volunteer responses (with «↩️ Reset» without closing request), Friday 15:00 check, Fri 16:00 auto-fill, pending pool reminders (Mo 14:00, Fri 10:00), and PDF route import (dispatchers only!)."],
-            ["Driver Schedules & Alarms", "19:00 daily schedule (or Sunday weekly summary per driver settings). Empty plans pause with an admin [Send now] button. Every 5 min checks 30-min alarms (always mandatory for swaps & extra tours!) with compact [📋 PDF] pinch-zoom viewer."],
+            ["Driver Schedules & Alarms", "19:00 daily schedule (or Sunday weekly summary per driver settings). Empty plans pause with an admin [Send now] button. Every 5 min checks 30-min alarms (always mandatory for swaps & extra tours!) with 1-tap [📋 PDF] viewer (pinch-zoom & 300% double-tap for QR codes)."],
             ["💬 General chat (AI)", "Voice notes, video notes, forwarded audio files & texts (20+ chars) get silent [📝 Text] and [🎧 Audio] buttons. Supports any language, strips filler words, and delivers clean text or Gemini audio privately."]
           ]
         }
       ]
     };
+
+    function jumpToChapter(id) {
+      if (!id) { scrollToTop(); return; }
+      let el = document.getElementById(id);
+      if (!el) {
+        clearSearch();
+        el = document.getElementById(id);
+      }
+      if (!el) return;
+      const hdrH = document.getElementById('stickyHeader').offsetHeight || 90;
+      const y = el.getBoundingClientRect().top + window.scrollY - hdrH - 10;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      const sel = document.getElementById('chapterSelect');
+      if (sel) sel.value = id;
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const sel = document.getElementById('chapterSelect');
+      if (sel) sel.value = '';
+    }
 
     function render() {
       const u = UI[curLang];
@@ -480,13 +531,23 @@
       document.getElementById('brandSub').innerText = u.sub;
       document.getElementById('guideSearch').placeholder = u.ph;
       document.getElementById('btnPrint').innerText = u.print;
+      document.getElementById('btnTop').innerText = u.top;
       ['ru', 'de', 'en'].forEach(l => document.getElementById('btn-' + l).classList.toggle('active', l === curLang));
 
       const q = (document.getElementById('guideSearch').value || '').toLowerCase().trim();
       const list = CHAPTERS[curLang];
 
+      const sel = document.getElementById('chapterSelect');
+      const prevSel = sel ? sel.value : '';
+      if (sel) {
+        sel.innerHTML = `<option value="">${u.tocOpt}</option>` + list.map(c =>
+          `<option value="${c.id}">${c.short}</option>`
+        ).join('');
+        sel.value = prevSel;
+      }
+
       document.getElementById('tocChips').innerHTML = list.map(c =>
-        `<a class="toc-chip" href="#${c.id}">${c.short}</a>`
+        `<button type="button" class="toc-chip" onclick="jumpToChapter('${c.id}')">${c.short}</button>`
       ).join('');
 
       let cardsHtml = '';
@@ -541,7 +602,6 @@
       applyTheme(next);
     }
 
-    // Init
     (function init() {
       let savedTheme = localStorage.getItem('pips_theme');
       if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme === 'dark');
